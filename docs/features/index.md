@@ -1,6 +1,6 @@
 # Features
 
-Everything Quartz does lives in one in-game menu — an icon sidebar of categories on the left that expands when you hover it, with each category's pages as tabs under the top bar. Every feature is built in and can be switched on or off from the [Features tab](features-tab.md). This section documents each feature area — pages are added and updated as releases ship.
+Everything Quartz does lives in one in-game menu — a category sidebar on the left (configurable between **Show Always**, **Auto (Show on Hover)**, and **Hide Always**), tabs for each category's pages under the top bar, and a search box on the top bar to jump straight to any setting or page. Every feature is built in and can be switched on or off from the [Features tab](features-tab.md). This section documents each feature area — pages are added and updated as releases ship.
 
 ## Managing Quartz
 

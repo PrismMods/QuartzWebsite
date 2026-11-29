@@ -8,12 +8,12 @@ Open the Quartz menu in-game and select **Features** in the sidebar. Its first t
 
 ## Turning features on and off
 
-The page lists features grouped by the sidebar tab they live in — **Overlay**, **Gameplay**, **Visuals**, **Tweaks**, **Editor** and **Others**. Each group is a section you can fold open or shut, and its header shows how many of its features are on out of how many there are.
+The page lists features as tiles grouped inside cards by the sidebar tab they live in — **Overlay**, **Gameplay**, **Visuals**, **Tweaks**, **Editor** and **Others**. Each card header shows how many of its features are on out of how many there are.
 
-Every feature row has a switch and an **Open** button:
+Each feature tile has a switch and opens that feature's settings:
 
 - **The switch** loads or unloads the feature immediately. Its pages come and go with it, and nothing it changes in the game stays active while it's off.
-- **Open** jumps straight to that feature's settings.
+- **Clicking the tile** jumps straight to that feature's settings.
 
 Some features build on others — the overlays need **Overlay Core**, for example. Turning a feature on also turns on whatever it needs, and turning one off also turns off everything that depends on it, so you never end up with a feature that can't run.
 
