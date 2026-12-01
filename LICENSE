@@ -1,0 +1,96 @@
+# Quartz Website — Proprietary License
+
+Copyright (c) 2026 the members of the Prism Mods team. All rights reserved.
+
+This license covers the Quartz website (https://quartzz.xyz), including the
+documentation at https://quartzz.xyz/docs/, and the source code in the
+PrismMods/QuartzWebsite repository. It does not cover the Quartz mod itself,
+which has its own license.
+
+## 1. Definitions
+
+- **"Website"** means the website, its documentation, and everything in this
+  repository: source code, design, layout, stylesheets, scripts, text, images,
+  logos, and other content, except the Third-Party Material listed in Section 7.
+- **"Prism Mods team"** means the people who are members of the Prism Mods team
+  at the time in question. They own the Website together.
+- **"You"** means anyone who is not a member of the Prism Mods team.
+
+## 2. The source code is visible, not open source
+
+The source code is public so people can see it. Being able to see it does not
+give you any right to use it. This is not an open-source license.
+
+## 3. What you may do
+
+You may:
+
+- visit and read the Website in a web browser; and
+- view the source code on GitHub.
+
+That is all. No other use is allowed.
+
+## 4. What you may not do
+
+Unless the Prism Mods team gives you written permission first, you may not:
+
+- copy, download, clone, or keep a copy of the source code or content, other
+  than what your browser does automatically to show you the Website;
+- fork the repository, or use, host, or publish any fork or copy of it;
+- modify the Website or make any work based on it;
+- use any part of it, for any purpose, including personal, learning,
+  educational, or non-commercial use;
+- redistribute, republish, mirror, sell, rent, or sublicense any part of it;
+- reuse its code, design, stylesheets, images, logos, or branding anywhere else;
+- remove or change any copyright, license, or ownership notice.
+
+## 5. Who may edit
+
+Only members of the Prism Mods team may change the Website or its source code.
+
+If you send an issue, suggestion, or pull request, you agree that the Prism Mods
+team may use, change, and publish it as part of the Website without paying you
+or crediting you, and you give up any claim to it. The team does not have to
+accept it.
+
+## 6. Forks on GitHub
+
+GitHub's Terms of Service let GitHub users view and fork public repositories on
+GitHub. That does not give anyone any right under this license. A fork may not be
+used, changed, hosted, deployed, or shared outside GitHub's own fork feature.
+The Prism Mods team may ask for any fork to be deleted.
+
+## 7. Third-party material
+
+The following parts are not owned by the Prism Mods team. They stay under their
+own licenses, and nothing in this license limits your rights under those licenses:
+
+- **SUIT font** — Copyright (c) 2022 SUNN. Licensed under the SIL Open Font
+  License 1.1 (see `assets/fonts/SUIT-OFL.txt`).
+- **Zensical** — the theme, scripts, and styles used to build the documentation
+  site. Licensed under the MIT License.
+- **Material Design Icons** — used in the documentation. Licensed under the
+  Apache License 2.0.
+- **Font Awesome icons** — the GitHub icon in the documentation header. Licensed
+  under CC BY 4.0.
+- **A Dance of Fire and Ice** — the name and any game visuals shown in
+  screenshots belong to 7th Beat Games. Quartz is an unofficial mod and is not
+  affiliated with or endorsed by 7th Beat Games.
+
+## 8. No transfer of rights
+
+Using or viewing the Website does not give you ownership of it or any rights to
+it except the limited permission in Section 3. The Prism Mods team keeps every
+right not expressly granted here. The team may withdraw that permission or change
+this license at any time.
+
+## 9. No warranty
+
+The Website is provided "as is", without warranty of any kind, express or
+implied. The Prism Mods team is not liable for any damage that results from using
+it.
+
+## 10. Contact
+
+To ask for permission or report misuse, contact the Prism Mods team on Discord:
+https://discord.gg/mAzAghu5Xq
