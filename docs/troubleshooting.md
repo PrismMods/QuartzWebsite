@@ -56,6 +56,10 @@ Builds up to `v2.0.0-alpha-98` also had a bug here: picking **Alpha** could stil
 
 Quartz checks a downloaded update's checksum before installing it, so a corrupted or interrupted download won't be applied. Just try updating again; if it keeps failing, download the release manually from the releases page below and install it the normal way.
 
+## TUF doesn't load on one network
+
+Press **Test Connection** under **Network** in **Settings**. If TUF reports an untrusted certificate while GitHub connects, something on that network — often a school or work firewall — is replacing the site's certificate. Quartz refuses such connections, because whatever sits in between could change the files you download. Use a different network, or ask whoever runs this one to exempt `tuforums.com` from inspection. See [Network](features/network.md) for what the other results mean.
+
 ## A download link is blocked
 
 Use the latest build's page directly:

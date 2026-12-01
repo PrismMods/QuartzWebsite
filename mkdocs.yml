@@ -91,5 +91,6 @@ nav:
       - Utility:
           - Profiles: features/profiles.md
           - Auto Deafen: features/auto-deafen.md
+          - Network: features/network.md
       - TUF: features/tuf.md
       - Addons: features/addons.md
