@@ -18,9 +18,13 @@ Up to `v2.0.0-alpha-124` and `v2.0.0-beta-6`, UnityModManager installs moved Qua
 
 Press the mod's keybind (default ++alt+k++). It opens the reorganize hub first — press **Settings** there to open the menu itself. For UMM installs, Quartz settings live in the Quartz menu rather than inside the UMM panel.
 
-## A feature's page says it is off
+## A feature's tab is missing
 
-Every feature can be switched off, and a switched-off feature keeps its tab with a **Turn On** button. Press it, or switch the feature on in the [Features tab](features/features-tab.md). If a feature failed to load, its row there shows the error — include it when you report the problem.
+A feature that is switched off has no tab, and a sidebar category whose features are all off is hidden. Switch the feature on in the [Features tab](features/features-tab.md). If a feature failed to load, its tile there shows the error in red. Include it when you report the problem.
+
+## The Key Viewer won't start next to other mods
+
+Builds up to `v3.0.0-alpha-6` could fail to load the Key Viewer with `Could not load file or assembly 'Jint, Version=4.16.0.0'` when another mod brought its own copy of the JavaScript engine, and reinstalling didn't help. Update to a newer build. Quartz now uses its own copy, and if the plugin engine still can't load, the Key Viewer runs without [JavaScript plugins](features/key-viewer.md#javascript-plugins) and its plugin status says so.
 
 ## Every page says "Quartz is inactive"
 

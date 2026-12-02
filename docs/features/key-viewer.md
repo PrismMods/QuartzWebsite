@@ -66,6 +66,7 @@ Presses keep counting underneath the whole time, so nothing is lost from your co
 
 The **JavaScript Plugins** section is in the editor's **Settings** inspector tab. It runs DM Note-style `.js` and `.mjs` plugins that can add declarative HTML, CSS, or SVG panels, react to keyboard input, read live stats, use timers, and keep private plugin data.
 
+- If the JavaScript engine can't load, for example because another mod interferes with it, the Key Viewer keeps working without plugins and the status line in this section says plugins are unavailable.
 - **Enable JavaScript Plugins** controls the whole engine and is off by default. Turn it off to pause every imported plugin without removing any of them.
 - **Import JavaScript Plugin** copies the selected file into your Key Viewer settings, enables JavaScript, and enables that plugin. Reopen **Settings** to see its individual toggle.
 - **Reload Plugin Files** reads each original file path again, so edits made to those files replace the copies stored in Key Viewer.

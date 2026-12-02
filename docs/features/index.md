@@ -50,7 +50,8 @@ Under the **Gameplay** category in the sidebar, except Calibration, which is a p
 
 | Feature | What it does |
 |---------|--------------|
-| [Key Limiter](key-limiter.md) | Restrict which keyboard keys count as gameplay input, and block keyboard chatter. |
+| [Key Limiter](key-limiter.md) | Restrict which keyboard keys count as gameplay input. |
+| [Keyboard Chatter Blocker](keyboard-chatter-blocker.md) | Drop the doubled presses a worn or bouncy key switch produces. |
 | [Restriction](restriction.md) | Fail a run early on a judgement rule or a miss/overload cap. |
 | [Calibration](calibration.md) | Tune your input offset from real play — on-death popup, decimal offset, detailed readout, and per-map timing history. |
 | [Practice Difficulty](practice.md) | Bind keys to a difficulty and a pitch, and switch between them without leaving the level. |

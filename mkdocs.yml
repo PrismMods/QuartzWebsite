@@ -84,6 +84,7 @@ nav:
           - Optimizer: features/optimizer.md
       - Input & Restrictions:
           - Key Limiter: features/key-limiter.md
+          - Keyboard Chatter Blocker: features/keyboard-chatter-blocker.md
           - Restriction: features/restriction.md
           - Calibration: features/calibration.md
           - Practice Difficulty: features/practice.md
