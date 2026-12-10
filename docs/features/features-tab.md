@@ -29,5 +29,11 @@ The switch on a section's header hides or shows that tab in the sidebar. The fea
 - Every feature page starts with a **Use this feature** switch. Turning it off pauses the feature while keeping its tab visible so you can still tweak settings or turn it back on right there.
 - To unload a feature and hide its tab from the top of the menu (and hide a sidebar category when nothing is left in it), switch it off on the **Features** tab.
 
+## Fresh-install defaults
+
+On a new install, core overlays (**Overlay Core**, **Key Viewer**, **Panels**, **Combo**, **Progress Bar**, **Song Title**, **Judgement**) and general utilities (**Tweaks**, **Optimizer**, **Special Days**, **Editor**, **TUF**) start on.
+
+Opt-in gameplay, visual, and utility modifiers — including **Death Limit**, **Judgement Restriction**, **Key Limiter**, **Keyboard Chatter Blocker**, **Countdown**, **Auto Deafen**, **Practice Difficulty**, **Effect Remover**, **Hide Judgements**, **Tile Arc**, **Visual Tweaks**, **Planet Colors**, **Otto Icon**, **UI Hiding**, **Calibration**, and **Main Menu** — start off so nothing alters your inputs, visuals, or runs until you switch them on here.
+
 !!! note "Coming from an older Quartz"
     Your setup carries over: the features you had installed and switched on stay on, and the rest start off. A feature you had switched off on its own page is switched off here instead.
