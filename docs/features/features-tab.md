@@ -26,8 +26,8 @@ The switch on a section's header hides or shows that tab in the sidebar. The fea
 
 ## On each feature's page
 
-- Every feature page starts with a **Use this feature** switch, the same one as on the Features tab, so you can turn a feature off from where you're already looking at it.
-- A feature that's off has no pages: its tab disappears from the top of the menu, and a sidebar category with nothing left on it is hidden too. Turn it back on here, on the Features tab.
+- Every feature page starts with a **Use this feature** switch. Turning it off pauses the feature while keeping its tab visible so you can still tweak settings or turn it back on right there.
+- To unload a feature and hide its tab from the top of the menu (and hide a sidebar category when nothing is left in it), switch it off on the **Features** tab.
 
 !!! note "Coming from an older Quartz"
     Your setup carries over: the features you had installed and switched on stay on, and the rest start off. A feature you had switched off on its own page is switched off here instead.
