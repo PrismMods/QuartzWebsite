@@ -30,31 +30,43 @@ window.addEventListener("pageshow", () => {
 const installSteps = {
   melonloader: [
     {
+      type: "note",
+      parts: [
+        { text: "These steps are for Windows. On Mac and Linux, " },
+        { text: "Celestine Client", href: "https://github.com/sbrothers7/CelestineClient/releases/latest" },
+        { text: " installs MelonLoader and Quartz for you. The " },
+        { text: "install guide", href: "https://quartzz.xyz/docs/install/" },
+        { text: " explains every step for each system." }
+      ]
+    },
+    {
       type: "step",
-      marker: "0",
+      parts: [
+        { text: "Run the " },
+        { text: "MelonLoader installer", href: "https://github.com/LavaGang/MelonLoader.Installer/releases/latest" },
+        { text: ", click A Dance of Fire and Ice and press Install." }
+      ]
+    },
+    {
+      type: "step",
       parts: [
         { text: "Download " },
-        { text: "modlist.org app", href: "https://github.com/modlist-org/modlist_org_app/releases/latest" },
-        { text: " and " },
-        { text: "Quartz", href: "https://github.com/PrismMods/Quartz/releases/tag/latest-stable" },
-        { text: "." }
+        { text: "Quartz.zip", href: "https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip" },
+        { text: " and open it." }
       ]
     },
+    { type: "step", text: "In Steam, right-click the game and choose Manage > Browse local files. This opens the game folder." },
     {
-      type: "note",
+      type: "step",
       parts: [
-        { text: "If on Mac, there is an " },
-        { text: "auto installer", href: "https://github.com/sbrothers7/UMMInstall/releases/latest" },
-        { text: " for your convenience." }
+        { text: "Drag the " },
+        { text: "Mods", code: true },
+        { text: " and " },
+        { text: "UserData", code: true },
+        { text: " folders from the zip into the game folder." }
       ]
     },
-    { type: "step", text: "If not installed MelonLoader yet, install it using the modlist.org app." },
-    {
-      type: "note",
-      text: "If on Mac, In the modlist.org app, press \"Copy Native Launch Options\" in the \"Installed\" tab and paste it into your Steam launch arguments."
-    },
-    { type: "step", text: "Press \"Install Mod From File\" then select the zip (Quartz.zip)." },
-    { type: "step", text: "Done!" }
+    { type: "step", text: "Start the game from Steam and press Alt+K." }
   ],
   unitymodmanager: [
     { type: "step", marker: "0", text: "First make sure you have UnityModManager set up for ADOFAI." },
