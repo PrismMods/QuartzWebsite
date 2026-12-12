@@ -1,6 +1,6 @@
 # Install
 
-Quartz ships a full package and a standalone Key Viewer package for each loader. If you don't have a loader yet, use MelonLoader.
+Quartz ships a full package and a standalone Key Viewer package for each loader. A loader is a program that starts mods together with the game. If you don't have one yet, use MelonLoader.
 
 | Edition | MelonLoader | UnityModManager |
 |---------|-------------|-----------------|
@@ -12,38 +12,97 @@ Quartz ships a full package and a standalone Key Viewer package for each loader.
 !!! note
     These links follow `latest-stable`, which always points at the newest final release, so they never go stale. Want new features sooner? Grab the newest [alpha](https://github.com/PrismMods/Quartz/releases/tag/latest-alpha) or [beta](https://github.com/PrismMods/Quartz/releases/tag/latest-beta) build instead, or switch channels in-game — see [Choosing which builds you get](#choosing-which-builds-you-get).
 
-## MelonLoader (recommended)
+## Find your game folder
 
-1. Download the [modlist.org app](https://github.com/modlist-org/modlist_org_app/releases/latest) and the MelonLoader package you want from the table above.
-2. If MelonLoader isn't installed yet, install it through the modlist.org app.
-3. Press **Install Mod From File** and select the zip you downloaded.
-4. Done — start the game and press the menu key (default ++alt+k++). Full Quartz opens the [Reorganize](features/reorganize.md) hub, where **Settings** opens the menu; the standalone edition opens directly to Key Viewer.
+Mods go inside the game folder, the folder Steam installed A Dance of Fire and Ice in. To open it on any system:
 
-!!! tip "macOS"
-    There is an [auto installer](https://github.com/sbrothers7/UMMInstall/releases/latest) for Mac users. After installing, press **Copy Native Launch Options** in the modlist.org app's *Installed* tab and paste it into your Steam launch arguments.
+1. Open Steam and go to your **Library**.
+2. Right-click **A Dance of Fire and Ice** in the list.
+3. Choose **Manage → Browse local files**. The window that opens is the game folder.
 
-### Manual install
+| System | Usual place |
+|--------|-------------|
+| Windows | `C:\Program Files (x86)\Steam\steamapps\common\A Dance of Fire and Ice` |
+| macOS | `~/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice` |
+| Linux | `~/.local/share/Steam/steamapps/common/A Dance of Fire and Ice` |
 
-1. Make sure MelonLoader is installed (see above).
-2. Download `Quartz.zip` for full Quartz or `QuartzKeyViewer.zip` for the standalone Key Viewer, or pick a build from the [releases page](https://github.com/PrismMods/Quartz/releases).
-3. Extract it into your A Dance of Fire and Ice folder.
-4. Done — start the game and open the Quartz menu.
+## MelonLoader on Windows
+
+1. Close the game and [open your game folder](#find-your-game-folder). Keep that window open.
+2. Download the [MelonLoader installer](https://github.com/LavaGang/MelonLoader.Installer/releases/latest/download/MelonLoader.Installer.exe) and run it.
+3. Click **A Dance of Fire and Ice** in its list, or **Add Game Manually** if it isn't there. Leave the newest version selected (0.7.3 or later) and press **Install**.
+4. Look at the game folder again. It now has a `MelonLoader` folder and a file named `version.dll`.
+5. Download [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip). Open your Downloads folder and double-click it. You see two folders, `Mods` and `UserData`.
+6. Drag both folders into the game folder. If Windows asks, choose **Replace the files in the destination**.
+7. Start the game from Steam and press ++alt+k++. Full Quartz opens the [Reorganize](features/reorganize.md) hub, where **Settings** opens the menu. The standalone edition opens directly to Key Viewer.
+
+!!! tip "File names look shorter"
+    Windows hides the end of file names, so `version.dll` can show as just `version`. It is the same file.
+
+!!! warning "One folder too deep"
+    **Extract All** puts everything inside a new folder named `Quartz`. Move `Mods` and `UserData` out of it. When it's right, the `Mods` folder in your game folder has `Quartz.Bootstrap.dll` directly inside.
+
+## MelonLoader on macOS
+
+[Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest) installs MelonLoader, sets the Steam launch options and installs Quartz. It needs macOS 13 or later and the game in Steam's default library folder.
+
+1. Quit the game. Download `Installer-macos.zip` from [Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest) and open it. You get an app named `adofai_mod_installer`.
+2. Open the app. macOS blocks it the first time, because Apple hasn't notarized it. Press **Done**, not **Move to Trash**.
+3. Open **System Settings → Privacy & Security**, scroll down, press **Open Anyway** and confirm.
+4. Press **MelonLoader**. Steam closes for a moment and opens again.
+5. When the installation is complete, press **Browse Mods**, find Quartz and press **Install**.
+6. Start the game from Steam, not from Finder or the Dock, and press ++option+k++.
+
+## MelonLoader on Linux
+
+You need a 64-bit x86 PC and the Linux version of the game, not Proton.
+
+1. In Steam, right-click the game and open **Properties → Compatibility**. If forcing a compatibility tool is on, turn it off and let Steam download the Linux version.
+2. Download `Installer-linux.tar.gz` from [Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest), unpack it and run `adofai-mod-installer/adofai_mod_installer`. It needs GTK 3, which most desktops have.
+3. Press **MelonLoader**. Steam closes for a moment and opens again.
+4. When the installation is complete, press **Browse Mods**, find Quartz and press **Install**.
+5. Start the game from Steam and press ++alt+k++.
+
+### Add the zip by hand on macOS or Linux
+
+Use this if MelonLoader is already installed. Quit the game, download `Quartz.zip` to your Downloads folder, open Terminal and run the command for your system. It adds Quartz and keeps your other mods.
+
+macOS:
+
+```sh
+ditto -x -k ~/Downloads/Quartz.zip "$HOME/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice"
+```
+
+macOS, if Safari already unpacked the zip:
+
+```sh
+ditto ~/Downloads/Quartz "$HOME/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice"
+```
+
+Linux:
+
+```sh
+unzip -o ~/Downloads/Quartz.zip -d "$HOME/.local/share/Steam/steamapps/common/A Dance of Fire and Ice"
+```
 
 !!! warning "macOS"
-    Extracting a folder over another folder on macOS **replaces** the whole folder instead of merging. Drag the files in manually.
+    Don't drag `Mods` and `UserData` into the game folder in Finder. Pressing **Replace** there swaps the whole folder, so your other mods and settings are gone.
+
+!!! note "The modlist.org app"
+    Older guides use the modlist.org app. It now replaces itself with NeoUMM, a different mod loader, so its **Install Mod From File** and **Copy Native Launch Options** steps no longer work.
 
 ## UnityModManager
 
 1. Make sure UnityModManager is set up for A Dance of Fire and Ice.
 2. Download `QuartzUmm.zip` for full Quartz or `QuartzKeyViewerUmm.zip` for the standalone Key Viewer, or pick a build from the [releases page](https://github.com/PrismMods/Quartz/releases).
-3. In the UMM installer, use **Install mod** and pick the zip — or extract its `Quartz` or `QuartzKeyViewer` folder into your UMM mods directory manually.
+3. In the UMM installer, use **Install mod** and pick the zip — or put its `Quartz` or `QuartzKeyViewer` folder into the `Mods` folder in your [game folder](#find-your-game-folder).
 4. Open the in-game menu with the mod's keybind. Full Quartz settings live there, not in the UMM panel; the standalone edition opens directly to Key Viewer.
 
 !!! note "Where your data lives"
     MelonLoader keeps full Quartz data in `UserData/Quartz/` and standalone data in `UserData/QuartzKeyViewer/`. UnityModManager keeps them in `Quartz/UserData/` and `QuartzKeyViewer/UserData/` inside its mods directory. The two editions do not share settings or updater files. Coming from an older full Quartz build, your existing UMM data moves into `Quartz/UserData/` by itself on the next launch; there is nothing to do by hand.
 
 !!! warning "macOS"
-    Extracting a folder over another folder on macOS **replaces** the whole folder instead of merging. Drag the files in manually.
+    Extracting a folder over another folder with the same name **replaces** the whole folder instead of merging. Move the files inside it by hand.
 
 ## Standalone Key Viewer
 
