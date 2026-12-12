@@ -79,3 +79,8 @@ If it can't work out how to relaunch, it says so and leaves the game running, so
 
 !!! note
     Quartz's in-app updater checks a downloaded update against its published checksum before installing, so a corrupted or interrupted download can't be applied, and an update published without a checksum is refused. The install itself is staged and rolls back on failure, so an update that goes wrong partway leaves your current version untouched. If it reports a verification failure, just try the update again.
+
+!!! warning "Good to know"
+    Mods and mod loaders can crash the game or make it unstable. After the game updates, uninstall your mod loader, then install it again once your mods support the new version.
+
+    Quartz isn't made by or affiliated with 7th Beat Games. **Major AI use:** AI tools wrote much of its code and documentation. People direct, review and test the work.
