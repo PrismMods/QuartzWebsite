@@ -1,8 +1,8 @@
 # Install
 
-Quartz ships a full package and a standalone Key Viewer package for each loader. A loader is a program that starts mods together with the game. If you don't have one yet, use MelonLoader.
+Quartz ships a full package and a standalone Key Viewer package for each loader. A loader is a program that starts mods together with the game. If you don't have one yet, use [NeoUMM on Windows](#neoumm-on-windows) or [Celestine Client on macOS](#melonloader-on-macos) and [Linux](#melonloader-on-linux). Both download Quartz for you, so you don't need a file from this table.
 
-| Edition | MelonLoader | UnityModManager |
+| Edition | MelonLoader | UnityModManager or NeoUMM |
 |---------|-------------|-----------------|
 | Full Quartz | [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip) | [`QuartzUmm.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/QuartzUmm.zip) |
 | Key Viewer only | [`QuartzKeyViewer.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/QuartzKeyViewer.zip) | [`QuartzKeyViewerUmm.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/QuartzKeyViewerUmm.zip) |
@@ -26,7 +26,29 @@ Mods go inside the game folder, the folder Steam installed A Dance of Fire and I
 | macOS | `~/Library/Application Support/Steam/steamapps/common/A Dance of Fire and Ice` |
 | Linux | `~/.local/share/Steam/steamapps/common/A Dance of Fire and Ice` |
 
+## NeoUMM on Windows
+
+[NeoUMM](https://neoumm.modlist.org) is an app that sets up the game and installs mods from modlist.org. It replaces the modlist.org app.
+
+1. Close the game. Download [NeoUMM](https://github.com/modlist-org/NeoUMM/releases/latest/download/NeoUMM-Setup-windows-x64.exe) and run it.
+2. If a blue window says **Windows protected your PC**, press **More info**, then **Run anyway**. It shows up because the file isn't signed.
+3. Open NeoUMM. Next to A Dance of Fire and Ice, press **Use this**.
+4. It shows what it will change. If you had MelonLoader or UnityModManager, it replaces them and moves your mods over. Tick **I've read the changes above and agree** and press **Move to NeoUMM**.
+5. Press **Go to my mods**, then open **Explore** at the top. Type `Quartz` in the search box and press ++enter++.
+6. Press **Install** next to Quartz.
+7. Start the game from Steam and press ++alt+k++.
+
+To undo the move, use **History and revert** in NeoUMM's **Settings**.
+
+!!! warning "Don't unpack Quartz.zip for NeoUMM"
+    NeoUMM only loads mods that have their own folder, such as `Mods/Quartz/`. Install Quartz from **Explore**, or pick `QuartzUmm.zip` with **Install from file** on the **Mods** screen.
+
+??? note "NeoUMM on macOS and Linux"
+    Celestine Client is easier there, because it sets the Steam launch option for you. If you want NeoUMM, download it from its [releases page](https://github.com/modlist-org/NeoUMM/releases/latest): `NeoUMM-macos-arm64.dmg` for a Mac with an Apple chip, `NeoUMM-macos-x64.dmg` for an Intel Mac, or `NeoUMM-linux-x64.AppImage` for Linux. The steps are the same, plus one: NeoUMM shows a Steam launch option. Copy it, right-click the game in Steam, open **Properties → General** and paste it into **Launch Options**.
+
 ## MelonLoader on Windows
+
+Use this if you want MelonLoader. [NeoUMM](#neoumm-on-windows) is easier.
 
 1. Close the game and [open your game folder](#find-your-game-folder). Keep that window open.
 2. Download the [MelonLoader installer](https://github.com/LavaGang/MelonLoader.Installer/releases/latest/download/MelonLoader.Installer.exe) and run it.
@@ -89,7 +111,7 @@ unzip -o ~/Downloads/Quartz.zip -d "$HOME/.local/share/Steam/steamapps/common/A 
     Don't drag `Mods` and `UserData` into the game folder in Finder. Pressing **Replace** there swaps the whole folder, so your other mods and settings are gone.
 
 !!! note "The modlist.org app"
-    Older guides use the modlist.org app. It now replaces itself with NeoUMM, a different mod loader, so its **Install Mod From File** and **Copy Native Launch Options** steps no longer work.
+    Older guides use the modlist.org app. [NeoUMM](#neoumm-on-windows) replaced it, so its **Install Mod From File** and **Copy Native Launch Options** steps no longer work.
 
 ## UnityModManager
 
@@ -99,7 +121,7 @@ unzip -o ~/Downloads/Quartz.zip -d "$HOME/.local/share/Steam/steamapps/common/A 
 4. Open the in-game menu with the mod's keybind. Full Quartz settings live there, not in the UMM panel; the standalone edition opens directly to Key Viewer.
 
 !!! note "Where your data lives"
-    MelonLoader keeps full Quartz data in `UserData/Quartz/` and standalone data in `UserData/QuartzKeyViewer/`. UnityModManager keeps them in `Quartz/UserData/` and `QuartzKeyViewer/UserData/` inside its mods directory. The two editions do not share settings or updater files. Coming from an older full Quartz build, your existing UMM data moves into `Quartz/UserData/` by itself on the next launch; there is nothing to do by hand.
+    MelonLoader keeps full Quartz data in `UserData/Quartz/` and standalone data in `UserData/QuartzKeyViewer/`. NeoUMM and UnityModManager keep them in `Quartz/UserData/` and `QuartzKeyViewer/UserData/` inside its mods directory. The two editions do not share settings or updater files. Coming from an older full Quartz build, your existing UMM data moves into `Quartz/UserData/` by itself on the next launch; there is nothing to do by hand.
 
 !!! warning "macOS"
     Extracting a folder over another folder with the same name **replaces** the whole folder instead of merging. Move the files inside it by hand.

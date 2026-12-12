@@ -2,11 +2,15 @@
 
 ## Quartz does not appear
 
-[Open your game folder](install.md#find-your-game-folder) and check these in order:
+[Open your game folder](install.md#find-your-game-folder) and check these in order.
+
+With NeoUMM, open the app and look at **Mods**. Quartz must be in the list and switched on, with no red **failed** mark. If NeoUMM says **Launch option needed**, copy the line it shows into the game's launch options in Steam.
+
+With MelonLoader:
 
 1. **Did MelonLoader start?** Open the `MelonLoader` folder and look at the date of `Latest.log`. It should be the last time you started the game. If it is older or missing, the loader is the problem, not Quartz. On Windows, install MelonLoader again. On macOS and Linux, start the game from Steam and install MelonLoader again with Celestine Client if that doesn't help.
 2. **Is Quartz in the right place?** Open the `Mods` folder. `Quartz.Bootstrap.dll` must be directly inside, and `UserData` must have a `Quartz` folder. If they are inside another `Quartz` or `Mods` folder, move them up.
-3. **Is it the right zip?** `Quartz.zip` is for MelonLoader and `QuartzUmm.zip` is for UnityModManager.
+3. **Is it the right zip?** `Quartz.zip` is for MelonLoader and `QuartzUmm.zip` is for UnityModManager and NeoUMM.
 4. **Is it the right key?** ++alt+k++, or ++option+k++ on a Mac, unless you changed it.
 
 ## Find and send the log
@@ -17,7 +21,7 @@ The log is a text file that says what happened while the game ran. It is replace
 2. Open the `MelonLoader` folder. The log is `Latest.log`. Windows may show it as just `Latest`.
 3. Drag that file into a message in the [Discord](https://discord.gg/mAzAghu5Xq). Write which system you use and what went wrong. Send the file, not a screenshot.
 
-UnityModManager keeps its log in the game's `Managed` folder, at `UnityModManager/Log.txt`. If the game crashes or no loader starts, send the game's own log, `Player.log`. Copy its folder from this table:
+With NeoUMM, the log is `Log.txt` in the `UnityModManager` folder of your game folder. UnityModManager keeps the same file in the game's `Managed` folder. If the game crashes or no loader starts, send the game's own log, `Player.log`. Copy its folder from this table:
 
 | System | Folder |
 |--------|--------|

@@ -10,7 +10,7 @@ The **Home** tab is where the menu opens. It shows how many features are on and 
 
 <div class="grid cards" markdown>
 
-- **[Install](install.md)** — get Quartz running with MelonLoader or UnityModManager.
+- **[Install](install.md)** — get Quartz running on Windows, macOS and Linux.
 - **[Troubleshooting](troubleshooting.md)** — fix the most common setup problems.
 - **[Features tab](features/features-tab.md)** — switch built-in features on and off in-game.
 - **[Features](features/index.md)** — what Quartz can do, one page per feature.
@@ -23,12 +23,14 @@ One Quartz build runs on both the current **A Dance of Fire and Ice** 3.x releas
 
 ## Choosing a loader
 
-Every release ships full Quartz and a focused standalone Key Viewer for both loaders:
+New to mods? Use [NeoUMM on Windows](install.md#neoumm-on-windows) or [Celestine Client on macOS](install.md#melonloader-on-macos) and [Linux](install.md#melonloader-on-linux). They set up a loader and install Quartz for you.
+
+To install by hand, pick a package. Every release ships full Quartz and a focused standalone Key Viewer for both loaders:
 
 | Package | Loader | When to pick it |
 |---------|--------|-----------------|
-| `Quartz.zip` | [MelonLoader](https://melonwiki.xyz/) | **Recommended** for most players. |
-| `QuartzUmm.zip` | [UnityModManager](https://www.nexusmods.com/site/mods/21) | Only if your ADOFAI setup already runs UMM. |
+| `Quartz.zip` | [MelonLoader](https://melonwiki.xyz/) | If your ADOFAI setup runs MelonLoader. |
+| `QuartzUmm.zip` | [UnityModManager](https://www.nexusmods.com/site/mods/21) or [NeoUMM](https://neoumm.modlist.org) | If your ADOFAI setup runs UMM or NeoUMM. |
 | `QuartzKeyViewer.zip` | MelonLoader | When you want the Key Viewer without the rest of Quartz. |
 | `QuartzKeyViewerUmm.zip` | UnityModManager | The same focused Key Viewer for an existing UMM setup. |
 
