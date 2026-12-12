@@ -27,18 +27,35 @@ window.addEventListener("pageshow", () => {
   }
 });
 
+const windowsNote = {
+  type: "note",
+  parts: [
+    { text: "These steps are for Windows. On Mac and Linux, " },
+    { text: "Celestine Client", href: "https://github.com/sbrothers7/CelestineClient/releases/latest" },
+    { text: " installs MelonLoader and Quartz for you. The " },
+    { text: "install guide", href: "https://quartzz.xyz/docs/install/" },
+    { text: " explains every step for each system." }
+  ]
+};
+
 const installSteps = {
-  melonloader: [
+  neoumm: [
+    windowsNote,
     {
-      type: "note",
+      type: "step",
       parts: [
-        { text: "These steps are for Windows. On Mac and Linux, " },
-        { text: "Celestine Client", href: "https://github.com/sbrothers7/CelestineClient/releases/latest" },
-        { text: " installs MelonLoader and Quartz for you. The " },
-        { text: "install guide", href: "https://quartzz.xyz/docs/install/" },
-        { text: " explains every step for each system." }
+        { text: "Close the game, then download " },
+        { text: "NeoUMM", href: "https://github.com/modlist-org/NeoUMM/releases/latest/download/NeoUMM-Setup-windows-x64.exe" },
+        { text: " and run it. If Windows warns you, press More info, then Run anyway." }
       ]
     },
+    { type: "step", text: "Open NeoUMM. Next to A Dance of Fire and Ice, press Use this." },
+    { type: "step", text: "Read what it will change, tick the box to agree and press Move to NeoUMM." },
+    { type: "step", text: "Press Go to my mods, open Explore, search for Quartz and press Install." },
+    { type: "step", text: "Start the game from Steam and press Alt+K." }
+  ],
+  melonloader: [
+    windowsNote,
     {
       type: "step",
       parts: [
@@ -99,7 +116,7 @@ const installSteps = {
 };
 
 function getInstallSteps(loader) {
-  return installSteps[loader] || installSteps.melonloader;
+  return installSteps[loader] || installSteps.neoumm;
 }
 
 function renderInline(target, step) {
@@ -516,9 +533,9 @@ if (stepList) {
   if (document.fonts) {
     document.fonts.ready.then(() => moveLoaderThumb(document.querySelector(".loader-tabs button.active")));
   }
-  setActiveLoader("melonloader");
+  setActiveLoader("neoumm");
   watchStepVisibility();
-  loadSteps("melonloader");
+  loadSteps("neoumm");
 }
 
 openExternalLinksInNewTabs();
