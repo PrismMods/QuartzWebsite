@@ -16,5 +16,11 @@ The music is never re-pitched. The audio seek is pulled back by however much the
 
 Only the ticks and the travel between tiles slow down. A pause, free roam or hold sitting on one of those tiles keeps the length the chart gives it, so starting from a paused tile waits exactly as long as it should and the music underneath stays where it belongs.
 
+## First hit timing
+
+At a checkpoint placed by the level creator, the first hit uses the level's original timing window, even if you select that tile yourself.
+
+When you practice from a regular tile, a slower countdown widens the first hit's timing window. A faster countdown keeps the original window.
+
 !!! note
     While a TUFReplay replay is playing back, the game's own countdown is used.
