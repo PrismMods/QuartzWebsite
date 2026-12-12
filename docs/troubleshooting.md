@@ -2,9 +2,34 @@
 
 ## Quartz does not appear
 
-- Confirm the zip matches your loader: `Quartz.zip` for MelonLoader, `QuartzUmm.zip` for UnityModManager.
-- Confirm the loader itself is installed for A Dance of Fire and Ice.
-- Restart the game after installing Quartz.
+[Open your game folder](install.md#find-your-game-folder) and check these in order:
+
+1. **Did MelonLoader start?** Open the `MelonLoader` folder and look at the date of `Latest.log`. It should be the last time you started the game. If it is older or missing, the loader is the problem, not Quartz. On Windows, install MelonLoader again. On macOS and Linux, start the game from Steam and install MelonLoader again with Celestine Client if that doesn't help.
+2. **Is Quartz in the right place?** Open the `Mods` folder. `Quartz.Bootstrap.dll` must be directly inside, and `UserData` must have a `Quartz` folder. If they are inside another `Quartz` or `Mods` folder, move them up.
+3. **Is it the right zip?** `Quartz.zip` is for MelonLoader and `QuartzUmm.zip` is for UnityModManager.
+4. **Is it the right key?** ++alt+k++, or ++option+k++ on a Mac, unless you changed it.
+
+## Find and send the log
+
+The log is a text file that says what happened while the game ran. It is replaced each time the game starts, so get it before you start the game again.
+
+1. [Open your game folder](install.md#find-your-game-folder).
+2. Open the `MelonLoader` folder. The log is `Latest.log`. Windows may show it as just `Latest`.
+3. Drag that file into a message in the [Discord](https://discord.gg/mAzAghu5Xq). Write which system you use and what went wrong. Send the file, not a screenshot.
+
+UnityModManager keeps its log in the game's `Managed` folder, at `UnityModManager/Log.txt`. If the game crashes or no loader starts, send the game's own log, `Player.log`. Copy its folder from this table:
+
+| System | Folder |
+|--------|--------|
+| Windows | `%USERPROFILE%\AppData\LocalLow\7th Beat Games\A Dance of Fire and Ice` |
+| macOS | `~/Library/Logs/7th Beat Games/A Dance of Fire and Ice` |
+| Linux | `~/.config/unity3d/7th Beat Games/A Dance of Fire and Ice` |
+
+To open a folder you copied:
+
+- **Windows:** press ++windows+e++, click the empty part of the address bar, paste and press ++enter++.
+- **macOS:** click the desktop, press ++cmd+shift+g++, paste and press ++enter++.
+- **Linux:** in the file manager, press ++ctrl+l++, paste and press ++enter++.
 
 ## The log says "no usable runtime — reinstall Quartz"
 
