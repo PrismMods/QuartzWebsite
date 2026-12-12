@@ -8,12 +8,12 @@ Open the Quartz menu in-game and select **Features** in the sidebar. Its first t
 
 ## Turning features on and off
 
-The page lists features grouped by the sidebar tab they live in — **Overlay**, **Gameplay**, **Visuals**, **Tweaks**, **Editor** and **Others**. Each group is a section you can fold open or shut, and its header shows how many of its features are on out of how many there are.
+The page lists features as tiles grouped inside cards by the sidebar tab they live in — **Overlay**, **Gameplay**, **Visuals**, **Tweaks**, **Editor** and **Others**. Each card header shows how many of its features are on out of how many there are.
 
-Every feature row has a switch and an **Open** button:
+Each feature tile has a switch and opens that feature's settings:
 
 - **The switch** loads or unloads the feature immediately. Its pages come and go with it, and nothing it changes in the game stays active while it's off.
-- **Open** jumps straight to that feature's settings.
+- **Clicking the tile** jumps straight to that feature's settings.
 
 Some features build on others — the overlays need **Overlay Core**, for example. Turning a feature on also turns on whatever it needs, and turning one off also turns off everything that depends on it, so you never end up with a feature that can't run.
 
@@ -26,8 +26,14 @@ The switch on a section's header hides or shows that tab in the sidebar. The fea
 
 ## On each feature's page
 
-- Every feature page starts with a **Use this feature** switch, the same one as on the Features tab, so you can turn a feature off from where you're already looking at it.
-- A feature that's off keeps its tab in the sidebar. Opening it shows that it's off and a **Turn On** button. If it needs another feature that's also off, the page says which one, and **Turn On** switches both on.
+- Every feature page starts with a **Use this feature** switch. Turning it off pauses the feature while keeping its tab visible so you can still tweak settings or turn it back on right there.
+- To unload a feature and hide its tab from the top of the menu (and hide a sidebar category when nothing is left in it), switch it off on the **Features** tab.
+
+## Fresh-install defaults
+
+On a new install, core overlays (**Overlay Core**, **Key Viewer**, **Panels**, **Combo**, **Progress Bar**, **Song Title**, **Judgement**) and general utilities (**Tweaks**, **Optimizer**, **Special Days**, **Editor**, **TUF**) start on.
+
+Opt-in gameplay, visual, and utility modifiers — including **Death Limit**, **Judgement Restriction**, **Key Limiter**, **Keyboard Chatter Blocker**, **Countdown**, **Auto Deafen**, **Practice Difficulty**, **Effect Remover**, **Hide Judgements**, **Tile Arc**, **Visual Tweaks**, **Planet Colors**, **Otto Icon**, **UI Hiding**, **Calibration**, and **Main Menu** — start off so nothing alters your inputs, visuals, or runs until you switch them on here.
 
 !!! note "Coming from an older Quartz"
     Your setup carries over: the features you had installed and switched on stay on, and the rest start off. A feature you had switched off on its own page is switched off here instead.

@@ -1,6 +1,6 @@
 # Features
 
-Everything Quartz does lives in one in-game menu — an icon sidebar of categories on the left that expands when you hover it, with each category's pages as tabs under the top bar. Every feature is built in and can be switched on or off from the [Features tab](features-tab.md). This section documents each feature area — pages are added and updated as releases ship.
+Everything Quartz does lives in one in-game menu — a category sidebar on the left (configurable between **Show Always**, **Auto (Show on Hover)**, and **Hide Always**), tabs for each category's pages under the top bar, and a search box on the top bar to jump straight to any setting or page. Every feature is built in and can be switched on or off from the [Features tab](features-tab.md). This section documents each feature area — pages are added and updated as releases ship.
 
 ## Managing Quartz
 
@@ -50,7 +50,8 @@ Under the **Gameplay** category in the sidebar, except Calibration, which is a p
 
 | Feature | What it does |
 |---------|--------------|
-| [Key Limiter](key-limiter.md) | Restrict which keyboard keys count as gameplay input, and block keyboard chatter. |
+| [Key Limiter](key-limiter.md) | Restrict which keyboard keys count as gameplay input. |
+| [Keyboard Chatter Blocker](keyboard-chatter-blocker.md) | Drop the doubled presses a worn or bouncy key switch produces. |
 | [Restriction](restriction.md) | Fail a run early on a judgement rule or a miss/overload cap. |
 | [Calibration](calibration.md) | Tune your input offset from real play — on-death popup, decimal offset, detailed readout, and per-map timing history. |
 | [Practice Difficulty](practice.md) | Bind keys to a difficulty and a pitch, and switch between them without leaving the level. |
@@ -62,6 +63,7 @@ Under the **Gameplay** category in the sidebar, except Calibration, which is a p
 |---------|--------------|
 | [Profiles](profiles.md) | Keep a profile per setup, switch between them, share them as files, and start from a ready-made preset. |
 | [Auto Deafen](auto-deafen.md) | Discord-integrated automatic deafen while playing. |
+| [Network](network.md) | Send Quartz's connections through an HTTP proxy, and test whether TUF and GitHub can be reached. |
 | Play Count | Tracks attempts and your best clean-progress run per level, in the background — runs played with auto on are left out. A level is recognised by its chart, so editing decorations, camera triggers, or settings won't reset the count. Surface it on a [Panels](panels.md) stat panel. |
 
 ## TUF

@@ -12,10 +12,10 @@ The editor is a zoomable canvas with the live key viewer on it:
 
 - **Move and arrange** — drag elements anywhere, resize from the handles, and multi-select with a marquee or ++shift++-click. **Snap** keeps dragging and resizing aligned to the grid and neighbouring edges, with guides while you move; turn it off for one-pixel placement. Hold ++alt++ while dragging to temporarily reverse the current snapping choice, or ++shift++ to lock the drag to one axis.
 - **Canvas navigation** — scroll to pan, or drag with the middle or right mouse button. Press ++plus++ and ++minus++ to zoom, ++0++ for actual size, and **Fit** to frame the whole layout. Arrow keys nudge the selection; ++delete++ removes it.
-- **Add elements** — **Add Key**, **Add Stat** (KPS, average and max KPS, total), and **Add Graph** (a live KPS line or bar graph).
+- **Add elements** — **Add Key**, **Add Stat** (KPS, average and max KPS, total), **Add Graph** (a live KPS line or bar graph), and **Add Image** (a standalone picture element that can be layered, duplicated, and embedded on export).
 - **Built-in styles** — the **Style** selector seeds a tab from a preset layout, from small key rows up to a full **108 Keys** keyboard, as a starting point to rearrange and restyle.
 - **Inspector** — the panel beside the canvas styles whatever is selected, in tabs: **Element** (position, size, binding), **Rain**, **Counter**, **Style**, and **Settings**. Select several elements to edit their shared properties at once.
-- **Color controls** — select any color row to open a compact popup with a color wheel, a direct hex field, and RGB or HSV channel sliders. In full Quartz, **Wide color picker** on the main **Settings** page puts the wheel and controls side by side for shorter displays.
+- **Color and gradient controls** — select any color row to open a compact popup with a color wheel, a direct hex field, and RGB or HSV channel sliders, or switch to a multi-stop gradient directly in the **Style** tab. In full Quartz, **Wide color picker** on the main **Settings** page puts the wheel and controls side by side for shorter displays.
 - **Per-key input** — **Rebind Key** captures a new binding with a click, **Set Ghost Key** gives an element a secondary key for ghost rain, and **Count Toward Total** is per-element.
 - **Element images** — the **Style** tab's **Image** section swaps an element's box for a picture, given a file path, `file://`/`http(s)://` URL, or `data:` URI (web images download once and are cached, and the picture is clipped to the element's shape). A separate **Image While Pressed** swaps in a second picture only while the key is held. **Cover**, **Contain**, **Stretch**, and **None** control how the picture fills the shape.
 - **Disabled** stops an element from drawing in game and from counting presses, without removing it from the layout. Disabled elements dim on the canvas but stay selectable there, so you can turn them back on.
@@ -66,6 +66,7 @@ Presses keep counting underneath the whole time, so nothing is lost from your co
 
 The **JavaScript Plugins** section is in the editor's **Settings** inspector tab. It runs DM Note-style `.js` and `.mjs` plugins that can add declarative HTML, CSS, or SVG panels, react to keyboard input, read live stats, use timers, and keep private plugin data.
 
+- If the JavaScript engine can't load, for example because another mod interferes with it, the Key Viewer keeps working without plugins and the status line in this section says plugins are unavailable.
 - **Enable JavaScript Plugins** controls the whole engine and is off by default. Turn it off to pause every imported plugin without removing any of them.
 - **Import JavaScript Plugin** copies the selected file into your Key Viewer settings, enables JavaScript, and enables that plugin. Reopen **Settings** to see its individual toggle.
 - **Reload Plugin Files** reads each original file path again, so edits made to those files replace the copies stored in Key Viewer.

@@ -18,9 +18,13 @@ Up to `v2.0.0-alpha-124` and `v2.0.0-beta-6`, UnityModManager installs moved Qua
 
 Press the mod's keybind (default ++alt+k++). It opens the reorganize hub first — press **Settings** there to open the menu itself. For UMM installs, Quartz settings live in the Quartz menu rather than inside the UMM panel.
 
-## A feature's page says it is off
+## A feature's tab is missing
 
-Every feature can be switched off, and a switched-off feature keeps its tab with a **Turn On** button. Press it, or switch the feature on in the [Features tab](features/features-tab.md). If a feature failed to load, its row there shows the error — include it when you report the problem.
+A feature that is switched off has no tab, and a sidebar category whose features are all off is hidden. Switch the feature on in the [Features tab](features/features-tab.md). If a feature failed to load, its tile there shows the error in red. Include it when you report the problem.
+
+## The Key Viewer won't start next to other mods
+
+Builds up to `v3.0.0-alpha-6` could fail to load the Key Viewer with `Could not load file or assembly 'Jint, Version=4.16.0.0'` when another mod brought its own copy of the JavaScript engine, and reinstalling didn't help. Update to a newer build. Quartz now uses its own copy, and if the plugin engine still can't load, the Key Viewer runs without [JavaScript plugins](features/key-viewer.md#javascript-plugins) and its plugin status says so.
 
 ## Every page says "Quartz is inactive"
 
@@ -55,6 +59,10 @@ Builds up to `v2.0.0-alpha-98` also had a bug here: picking **Alpha** could stil
 ## The in-app updater reports a verification failure
 
 Quartz checks a downloaded update's checksum before installing it, so a corrupted or interrupted download won't be applied. Just try updating again; if it keeps failing, download the release manually from the releases page below and install it the normal way.
+
+## TUF doesn't load on one network
+
+Press **Test Connection** under **Network** in **Settings**. If TUF reports an untrusted certificate while GitHub connects, something on that network — often a school or work firewall — is replacing the site's certificate. Quartz refuses such connections, because whatever sits in between could change the files you download. Use a different network, or ask whoever runs this one to exempt `tuforums.com` from inspection. See [Network](features/network.md) for what the other results mean.
 
 ## A download link is blocked
 
