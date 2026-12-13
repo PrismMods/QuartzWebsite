@@ -25,7 +25,12 @@ Changes show after the next scene load.
 
 ## Main Menu (its own page on the Tweaks tab)
 
-- **Disable Menu Music** mutes the title/island-select theme; **Custom Menu BPM** sets the menu rabbit's two speeds instead of the default 1x/2x (re-open the menu to apply).
+- **Disable Menu Music** mutes the theme on the title and island-select screens right away. Music during levels is not affected.
+- **Custom Menu Music** opens a file picker. Choose an MP3 or WAV and it loops on the title and island-select screens in place of the game's theme. The chosen file's name shows above the button, and **Use Default Music** brings the game's theme back. **Disable Menu Music** silences your track too.
+- **Custom Menu BPM** sets the menu rabbit's two speeds to **Slow BPM** and **High BPM** instead of the default 1x/2x. Re-open the menu to apply.
+
+!!! note
+    Quartz plays the file from where it is on your computer and doesn't make a copy. If you move, rename or delete it, the game's own theme plays instead until you pick the file again.
 
 ## Visual Tweaks (on the Visuals tab)
 
