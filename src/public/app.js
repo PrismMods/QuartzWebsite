@@ -31,7 +31,7 @@ const windowsNote = {
   type: "note",
   parts: [
     { text: "These steps are for Windows. On Mac and Linux, " },
-    { text: "Celestine Client", href: "https://github.com/sbrothers7/CelestineClient/releases/latest" },
+    { text: "Celestine Client", href: "https://github.com/PrismMods/CelestineClient/releases/latest" },
     { text: " installs MelonLoader and Quartz for you. The " },
     { text: "install guide", href: "https://quartzz.xyz/docs/install/" },
     { text: " explains every step for each system." }

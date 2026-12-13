@@ -66,9 +66,9 @@ Use this if you want MelonLoader. [NeoUMM](#neoumm-on-windows) is easier.
 
 ## MelonLoader on macOS
 
-[Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest) installs MelonLoader, sets the Steam launch options and installs Quartz. It needs macOS 13 or later and the game in Steam's default library folder.
+[Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest) installs MelonLoader, sets the Steam launch options and installs Quartz. It needs macOS 13 or later and the game in Steam's default library folder.
 
-1. Quit the game. Download `Installer-macos.zip` from [Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest) and open it. You get an app named `adofai_mod_installer`.
+1. Quit the game. Download `Installer-macos.zip` from [Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest) and open it. You get an app named `adofai_mod_installer`.
 2. Open the app. macOS blocks it the first time, because Apple hasn't notarized it. Press **Done**, not **Move to Trash**.
 3. Open **System Settings → Privacy & Security**, scroll down, press **Open Anyway** and confirm.
 4. Press **MelonLoader**. Steam closes for a moment and opens again.
@@ -80,7 +80,7 @@ Use this if you want MelonLoader. [NeoUMM](#neoumm-on-windows) is easier.
 You need a 64-bit x86 PC and the Linux version of the game, not Proton.
 
 1. In Steam, right-click the game and open **Properties → Compatibility**. If forcing a compatibility tool is on, turn it off and let Steam download the Linux version.
-2. Download `Installer-linux.tar.gz` from [Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest), unpack it and run `adofai-mod-installer/adofai_mod_installer`. It needs GTK 3, which most desktops have.
+2. Download `Installer-linux.tar.gz` from [Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest), unpack it and run `adofai-mod-installer/adofai_mod_installer`. It needs GTK 3, which most desktops have.
 3. Press **MelonLoader**. Steam closes for a moment and opens again.
 4. When the installation is complete, press **Browse Mods**, find Quartz and press **Install**.
 5. Start the game from Steam and press ++alt+k++.
