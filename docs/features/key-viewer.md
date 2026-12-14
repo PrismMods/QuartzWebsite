@@ -10,14 +10,18 @@ In full Quartz, open the menu in-game and select **Overlay → Key Viewer** from
 
 The Key Viewer page opens on **Quick Setup**, four steps that cover what most players need:
 
-1. **Layout** — pick a preset key count, and add a row of **Foot Keys** if you play with pedals. Switching layouts after you edited yours in the editor asks first (**Replace My Layout** or **Keep Mine**); press counts are kept either way.
+1. **Layout** — Quick Setup counts the keys in your current layout (only keys with a key bound, so a spare key with nothing assigned doesn't count) and selects that key count. Pick a key count to see your own layouts with that many keys, the stock one (**Stock 10 Keys** and so on), and **+ New Layout** to add another. Click a layout to switch to it. Picking a stock layout never overwrites one you changed in the editor: it's added as a new layout instead. Add a row of **Foot Keys** if you play with pedals.
 2. **Keys** — press **Bind Keys**, then press your keys one by one, left to right and top to bottom, the way they sit in the preview. ++esc++ stops early and keeps what you pressed.
-3. **Look** — choose a theme (**Quartz**, **Purple**, **Ocean**, **Mint**, **Dark**, **Light**), then tune **Size**, **Gap Between Keys** and **Key Outline**.
+3. **Look** — choose a theme (**Quartz**, **Purple**, **Ocean**, **Mint**, **Dark**, **Light**) or make your own:
+    - **Base Color** builds the whole look from one color: box, outline, text and rain.
+    - **Custom** lets you set each color yourself: key, outline and text (idle and pressed) and the rain colors.
+
+    Then tune **Size**, **Gap Between Keys** and **Key Outline**.
 4. **Rain and Counters** — **Rain Speed**, **Rain Height**, **Press Counters**, **KPS Box** and **Total Box**.
 
-The live preview lights up as you press your keys. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout or theme switch. Fine-tuning lives in the collapsed **Advanced Settings** section.
+The live preview lights up as you press your keys. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout, theme or color change. Fine-tuning lives in the collapsed **Advanced Settings** section.
 
-For anything more — moving single keys, stats, graphs, images, tabs, DM Note presets — press **Customize Layout…** to open the full editor below. **Back to Quick Setup** returns, and your layout stays as it is.
+For anything more — moving single keys, stats, graphs, images, DM Note presets — press **Customize Layout…** to open the full editor below. **Back to Quick Setup** returns, and your layout stays as it is.
 
 ## The layout editor
 
