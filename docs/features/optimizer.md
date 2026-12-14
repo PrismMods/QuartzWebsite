@@ -21,6 +21,14 @@ Open the Quartz menu in-game and pick **Tweaks → Optimizer** from the sidebar.
 - **Skip Idle Particle Updates** — particle decorations write their shape scale and simulation speed into the engine every frame whether or not they changed; this skips the writes while the values and the song pitch are unchanged. Paused in the editor, and re-armed whenever a particle event reloads, so nothing goes stale.
 - **Pause Off-Screen Particles** — forces particle decorations to stop simulating while they're off camera, instead of the game deciding per system. Saves real CPU on particle-heavy levels, but a system that scrolls back into view resumes where it paused rather than catching up, so its timing can differ. Off by default.
 - **Render All Hit Sounds** — for extremely dense charts where the game's hit-sound voices can't keep up and overlapping hits go silent: mixes all of a level's scheduled hit sounds into a continuous rendered track on a background thread and plays that instead, so none are lost. It replaces the game's own hit sounds while active and costs a little CPU and memory during play. Off by default.
+- **Cache Floor Mesh Keys** — replaces the per-tile text the game builds for floor mesh lookups with a reusable key cache. Faster level loads and editor edits, less garbage. On by default.
+- **Index Decoration Lookups** — finds decorations through an index instead of scanning the whole list each time, which adds up on decoration-heavy levels. On by default.
+- **Skip Empty Track Tweens** — tiles with the Volume track color and no pulse start an empty animation every frame; this stops creating it. On by default.
+- **Stop Idle Pause Camera** — the game keeps drawing the pause-menu planets after the first pause, forever; this turns that camera off while the menu is closed. On by default.
+- **Skip Idle Decoration Shader Updates** and **Skip Idle Decoration Transform Updates** — skip rewriting a decoration's material or position every frame while nothing about it changed. Off by default.
+- **Skip Idle Hold Updates** — stops hold tiles redrawing their bounds and shader values every frame long after they were played. Off by default.
+- **Skip Drawing Invisible Tiles** — tiles faded to fully transparent are no longer drawn, saving draw calls on charts that hide the track. Off by default.
+- **Low-Latency Frame Queue** — lets the CPU prepare at most one frame ahead of the GPU, so the screen lags your key presses less, at some cost to FPS on GPU-heavy levels. Off by default.
 
 ## Credits
 

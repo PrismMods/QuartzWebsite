@@ -6,6 +6,19 @@ An on-screen key display with per-key press counters, KPS (keys per second), and
 
 In full Quartz, open the menu in-game and select **Overlay → Key Viewer** from the sidebar. The standalone edition opens directly to the same Key Viewer page.
 
+## Quick Setup
+
+The Key Viewer page opens on **Quick Setup**, four steps that cover what most players need:
+
+1. **Layout** — pick a preset key count, and add a row of **Foot Keys** if you play with pedals. Switching layouts after you edited yours in the editor asks first (**Replace My Layout** or **Keep Mine**); press counts are kept either way.
+2. **Keys** — press **Bind Keys**, then press your keys one by one, left to right and top to bottom, the way they sit in the preview. ++esc++ stops early and keeps what you pressed.
+3. **Look** — choose a theme (**Quartz**, **Purple**, **Ocean**, **Mint**, **Dark**, **Light**), then tune **Size**, **Gap Between Keys** and **Key Outline**.
+4. **Rain and Counters** — **Rain Speed**, **Rain Height**, **Press Counters**, **KPS Box** and **Total Box**.
+
+The live preview lights up as you press your keys. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout or theme switch. Fine-tuning lives in the collapsed **Advanced Settings** section.
+
+For anything more — moving single keys, stats, graphs, images, tabs, DM Note presets — press **Customize Layout…** to open the full editor below. **Back to Quick Setup** returns, and your layout stays as it is.
+
 ## The layout editor
 
 The editor is a zoomable canvas with the live key viewer on it:
@@ -25,6 +38,8 @@ The editor is a zoomable canvas with the live key viewer on it:
 - **Foot keys** — the **Foot** strip has its own add and remove buttons. Add builds a foot tab with the number of foot keys you pick, and remove offers **Hide foot keys** to switch them off while keeping the tab, or **Delete this foot tab** to throw it away. In game the foot keys are their own panel, placed beside the hand keys to start with and dragged anywhere in Reorganize mode, with their own **Foot Scale**, **Foot Offset X**, and **Foot Offset Y**. The foot offsets are measured from the hand panel, so moving the Key Viewer carries the foot keys along; **Reset Position** puts them back beside the hand keys. Foot presses light up but don't count toward the total.
 - **Duplicate tabs** — the duplicate button on the **Hand** or **Foot** strip copies the tab you have open, with every element on it, into a new tab.
 - **Copy and paste styles** — **Copy Style** in the inspector toolbar (or ++ctrl+shift+c++) copies the selected element's look: colors, shape, text, notes, and counter. **Paste Style** (or ++ctrl+shift+v++) gives the selected elements that look while their position, size, key, and label stay. Keys and stats share styles with each other; graphs and knobs only take a style copied from their own kind.
+- **Editor shortcuts** — ++ctrl+a++ selects every element, ++ctrl+d++ duplicates the selection beside it, ++shift++ plus an arrow key nudges further, and ++f++ (or the fit button) frames the selection. Elements can be aligned to the **Center** and **Middle** of the selection.
+- **Bind Keys in Order** — select several keys, click it, then press one key for each in turn, left to right and top to bottom. The editor warns when two elements share the same key, and an empty tab shows an **Add Key** button.
 - **Undo/redo** — every edit is undoable with ++ctrl+z++, and ++ctrl+shift+z++ or ++ctrl+y++ redoes it; held nudges coalesce into a single step, and an edit that changed nothing doesn't take up a step. The editor shares one history with [Reorganize](reorganize.md), so the shortcuts step back through both in order.
 
 !!! note "Coming from an older Quartz"

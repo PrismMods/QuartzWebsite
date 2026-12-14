@@ -63,6 +63,7 @@ nav:
   - Features:
       - features/index.md
       - Features tab: features/features-tab.md
+      - Tutorial: features/tutorial.md
       - Overlays & HUD:
           - Key Viewer: features/key-viewer.md
           - Combo: features/combo.md
