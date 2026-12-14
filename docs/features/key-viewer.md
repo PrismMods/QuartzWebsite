@@ -19,6 +19,8 @@ The Key Viewer page opens on **Quick Setup**, four steps that cover what most pl
     Then tune **Size**, **Gap Between Keys** and **Key Outline**.
 4. **Rain and Counters** — **Rain Speed**, **Rain Height**, **Press Counters**, **KPS Box** and **Total Box**.
 
+Number settings use a small **−** / value / **+** box: click **−** or **+** (hold to repeat), click the value to type a number, drag sideways on it, or use the mouse wheel.
+
 The live preview lights up as you press your keys. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout, theme or color change. Fine-tuning lives in the collapsed **Advanced Settings** section.
 
 For anything more — moving single keys, stats, graphs, images, DM Note presets — press **Customize Layout…** to open the full editor below. **Back to Quick Setup** returns, and your layout stays as it is.
