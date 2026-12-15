@@ -86,7 +86,7 @@ Presses keep counting underneath the whole time, so nothing is lost from your co
 
 ## JavaScript plugins
 
-Quartz no longer runs DM Note JavaScript plugins. The engine was dropped in `v3.0.8-alpha-6` so Quartz stops clashing with other mods that carry their own copy of it, which makes it compatible with OrbitRenderer. Custom CSS still works, and plugin entries in older settings are ignored.
+Quartz no longer runs DM Note JavaScript plugins. The engine was dropped in `v3.0.8-alpha-6` for compatibility with OrbitRenderer, which doesn't have the Jint library the engine needed. Custom CSS still works, and plugin entries in older settings are ignored.
 
 ## Key Limiter sync
 
