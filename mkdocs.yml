@@ -83,6 +83,7 @@ nav:
           - Tile Arc: features/tile-arc.md
           - Tweaks: features/tweaks.md
           - Optimizer: features/optimizer.md
+          - Bug Fixes: features/bug-fixes.md
       - Input & Restrictions:
           - Key Limiter: features/key-limiter.md
           - Keyboard Chatter Blocker: features/keyboard-chatter-blocker.md

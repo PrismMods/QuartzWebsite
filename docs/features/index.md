@@ -44,6 +44,7 @@ All under the **Overlay** category in the sidebar. Its **General** page holds th
 | [Tile Arc](tile-arc.md) | Round the outer corner of every tile turn, with an adjustable arc intensity. |
 | [Tweaks](tweaks.md) | Small gameplay and menu adjustments, plus Special Days for forcing Halloween and April Fools on or off. |
 | [Optimizer](optimizer.md) | Performance toggles: garbage-collection timing, process priority, bloom, and more. |
+| [Bug Fixes](bug-fixes.md) | Fixes for ADOFAI bugs: song pitch after editor playtests, and Windows image paths on macOS and Linux. |
 
 ## Input & Restrictions
 
