@@ -21,7 +21,7 @@ The Key Viewer page opens on **Quick Setup**, four steps that cover what most pl
 
 Number settings use a small **−** / value / **+** box: click **−** or **+** (hold to repeat), click the value to type a number, drag sideways on it, or use the mouse wheel.
 
-The previews sit in a panel at the bottom of the menu, so they stay in view while you scroll and change settings; drag the panel's top edge to make it taller. **Your Layout** shows your whole layout as large as it fits, with press counters. **Press Animation** presses six keys spelling QUARTZ in a loop, and **Held Down** shows those keys held with their rain up close. Both draw the same rain as in game and update the moment you change a setting. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout, theme or color change. Fine-tuning lives in the collapsed **Advanced Settings** section.
+The preview sits in a panel at the bottom of the menu, so it stays in view while you scroll and change settings; drag the panel's top edge to make it taller. **Your Layout** shows your whole layout as large as it fits, with press counters, and it's live: press your keys and they light up and draw the same rain as in game. It updates the moment you change a setting. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout, theme or color change. Fine-tuning lives in the collapsed **Advanced Settings** section.
 
 For anything more — moving single keys, stats, graphs, images, DM Note presets — press **Customize Layout…** to open the full editor below. **Back to Quick Setup** returns, and your layout stays as it is.
 
