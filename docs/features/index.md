@@ -17,7 +17,7 @@ All under the **Overlay** category in the sidebar. Its **General** page holds th
 
 | Feature | What it does |
 |---------|--------------|
-| [Key Viewer](key-viewer.md) | Quick Setup (layout, keys, look) plus a free-form on-screen key display with counters, KPS, rain effects, DM Note-compatible presets/CSS/JavaScript plugins, and an optional standalone install. |
+| [Key Viewer](key-viewer.md) | Quick Setup (layout, keys, look) plus a free-form on-screen key display with counters, KPS, rain effects, DM Note-compatible presets and CSS, and an optional standalone install. |
 | [Combo](combo.md) | Combo counter overlay for gameplay. |
 | [Judgement](judgement.md) | Hit judgement count display. |
 | [Progress Bar](progress-bar.md) | Level progress overlay, as a floating bar or a thin line along the screen edge. |

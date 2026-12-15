@@ -53,7 +53,7 @@ A feature that is switched off has no tab, and a sidebar category whose features
 
 ## The Key Viewer won't start next to other mods
 
-Builds up to `v3.0.0-alpha-6` could fail to load the Key Viewer with `Could not load file or assembly 'Jint, Version=4.16.0.0'` when another mod brought its own copy of the JavaScript engine, and reinstalling didn't help. Update to a newer build. Quartz now uses its own copy, and if the plugin engine still can't load, the Key Viewer runs without [JavaScript plugins](features/key-viewer.md#javascript-plugins) and its plugin status says so.
+Builds up to `v3.0.0-alpha-6` could fail to load the Key Viewer with `Could not load file or assembly 'Jint, Version=4.16.0.0'` when another mod brought its own copy of the JavaScript engine, and reinstalling didn't help. Update to a newer build. Since `v3.0.8-alpha-6` Quartz carries no JavaScript engine at all, so this error can't happen ([details](features/key-viewer.md#javascript-plugins)).
 
 ## Every page says "Quartz is inactive"
 

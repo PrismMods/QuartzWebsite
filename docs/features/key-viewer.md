@@ -10,8 +10,8 @@ In full Quartz, open the menu in-game and select **Overlay → Key Viewer** from
 
 The Key Viewer page opens on **Quick Setup**, four steps that cover what most players need:
 
-1. **Layout** — Quick Setup counts the keys in your current layout (only keys with a key bound, so a spare key with nothing assigned doesn't count) and selects that key count. Pick a key count to see your own layouts with that many keys, the stock one (**Stock 10 Keys** and so on), and **+ New Layout** to add another. Click a layout to switch to it. Picking a stock layout never overwrites one you changed in the editor: it's added as a new layout instead. Add a row of **Foot Keys** if you play with pedals.
-2. **Keys** — press **Bind Keys**, then press your keys one by one, left to right and top to bottom, the way they sit in the layout. The key to press next blinks in **Your Layout**. ++esc++ stops early and keeps what you pressed.
+1. **Layout** — Quick Setup counts the keys in your current layout (only keys with a key bound, so a spare key with nothing assigned doesn't count) and selects that key count. Pick a key count to see your own layouts with that many keys, the stock one (**Stock 10 Keys** and so on), and **+ New Layout** to add another. Click a layout to switch to it. Picking a stock layout never overwrites one you changed in the editor: it's added as a new layout instead. Pick a foot key count from the **Foot Keys** chips if you play with pedals. The name box under the layouts renames the layout you're using, and holding **Delete Layout** removes it (**Undo Last Change** brings it back; your last layout can't be deleted).
+2. **Keys** — press **Bind Keys**, then press your keys one by one, left to right and top to bottom, the way they sit in the layout. The key to press next blinks in **Your Layout**. ++esc++ stops early and keeps what you pressed. To change one key, click it in the layout under **Bind Keys**, then press the new key.
 3. **Look** — choose a theme (**Quartz**, **Purple**, **Ocean**, **Mint**, **Dark**, **Light**) or make your own:
     - **Base Color** builds the whole look from one color: box, outline, text and rain.
     - **Custom** lets you set each color yourself: key, outline and text (idle and pressed) and the rain colors.
@@ -86,16 +86,7 @@ Presses keep counting underneath the whole time, so nothing is lost from your co
 
 ## JavaScript plugins
 
-The **JavaScript Plugins** section is in the editor's **Settings** inspector tab. It runs DM Note-style `.js` and `.mjs` plugins that can add declarative HTML, CSS, or SVG panels, react to keyboard input, read live stats, use timers, and keep private plugin data.
-
-- If the JavaScript engine can't load, for example because another mod interferes with it, the Key Viewer keeps working without plugins and the status line in this section says plugins are unavailable.
-- **Enable JavaScript Plugins** controls the whole engine and is off by default. Turn it off to pause every imported plugin without removing any of them.
-- **Import JavaScript Plugin** copies the selected file into your Key Viewer settings, enables JavaScript, and enables that plugin. Reopen **Settings** to see its individual toggle.
-- **Reload Plugin Files** reads each original file path again, so edits made to those files replace the copies stored in Key Viewer.
-- **Remove All Plugins** removes every imported plugin. Private data created by those plugins remains isolated on disk.
-
-!!! warning
-    Only import JavaScript plugins you trust. Quartz limits each plugin in a sandbox with no browser DOM, Node.js, network API, or CLR bridge, but a plugin is still code.
+Quartz no longer runs DM Note JavaScript plugins. The engine was dropped in `v3.0.8-alpha-6` so Quartz stops clashing with other mods that carry their own copy of it, which makes it compatible with OrbitRenderer. Custom CSS still works, and plugin entries in older settings are ignored.
 
 ## Key Limiter sync
 
