@@ -11,7 +11,7 @@ In full Quartz, open the menu in-game and select **Overlay → Key Viewer** from
 The Key Viewer page opens on **Quick Setup**, four steps that cover what most players need:
 
 1. **Layout** — Quick Setup counts the keys in your current layout (only keys with a key bound, so a spare key with nothing assigned doesn't count) and selects that key count. Pick a key count to see your own layouts with that many keys, the stock one (**Stock 10 Keys** and so on), and **+ New Layout** to add another. Click a layout to switch to it. Picking a stock layout never overwrites one you changed in the editor: it's added as a new layout instead. Add a row of **Foot Keys** if you play with pedals.
-2. **Keys** — press **Bind Keys**, then press your keys one by one, left to right and top to bottom, the way they sit in the preview. ++esc++ stops early and keeps what you pressed.
+2. **Keys** — press **Bind Keys**, then press your keys one by one, left to right and top to bottom, the way they sit in the layout. The key to press next blinks in **Your Layout**. ++esc++ stops early and keeps what you pressed.
 3. **Look** — choose a theme (**Quartz**, **Purple**, **Ocean**, **Mint**, **Dark**, **Light**) or make your own:
     - **Base Color** builds the whole look from one color: box, outline, text and rain.
     - **Custom** lets you set each color yourself: key, outline and text (idle and pressed) and the rain colors.
@@ -21,7 +21,7 @@ The Key Viewer page opens on **Quick Setup**, four steps that cover what most pl
 
 Number settings use a small **−** / value / **+** box: click **−** or **+** (hold to repeat), click the value to type a number, drag sideways on it, or use the mouse wheel.
 
-The live preview lights up as you press your keys. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout, theme or color change. Fine-tuning lives in the collapsed **Advanced Settings** section.
+The previews sit in a panel at the bottom of the menu, so they stay in view while you scroll and change settings; drag the panel's top edge to make it taller. **Your Layout** shows your whole layout as large as it fits, with press counters. **Press Animation** presses six keys spelling QUARTZ in a loop, and **Held Down** shows those keys held with their rain up close. Both draw the same rain as in game and update the moment you change a setting. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout, theme or color change. Fine-tuning lives in the collapsed **Advanced Settings** section.
 
 For anything more — moving single keys, stats, graphs, images, DM Note presets — press **Customize Layout…** to open the full editor below. **Back to Quick Setup** returns, and your layout stays as it is.
 
