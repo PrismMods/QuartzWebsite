@@ -8,3 +8,4 @@ site/
 pages/
 .venv/
 venv/
+graphify-out/
