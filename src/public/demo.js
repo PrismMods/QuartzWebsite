@@ -1,5 +1,7 @@
 /* Try-it demo: a working replica of Quartz's in-game settings panel.
-   Labels, defaults and tooltips come from the mod's Lang/en-US.json and page code.
+   Labels, defaults and tooltips come from the mod's Lang/en-US.json and page code;
+   assets/demo/lang.js (tools/build-demo-lang.mjs) maps that English to Lang keys
+   and holds the other languages.
    Sizes are the mod's uGUI units; the panel is 1746x918 of them (the game window
    at UI Scale 0.85) and is scaled down to fit the section. */
 (() => {
@@ -30,7 +32,7 @@
   const G = (row, ...gut) => ({ t: "gutter", row, gut });
   const X = (build) => ({ t: "custom", build });
 
-  const VERSION = "3.0.8-alpha-10";
+  const VERSION = "3.0.8-alpha-11";
   const ACCENT = "ff9999";
   const FEATURE = (on = true) => T("Use this feature", true, "Turns this feature on or off while keeping this tab visible. To hide the tab, switch it off in Features.", { v: on });
   const ANCHORS = ["Closest", "Top Left", "Top Center", "Top Right", "Middle Left", "Middle Center", "Middle Right", "Bottom Left", "Bottom Center", "Bottom Right"];
@@ -172,6 +174,69 @@
   toastEl.setAttribute("role", "status");
   panel.append(top, pages, tabs, band, rail, tip, toastEl);
   stage.append(panel);
+
+  /* Language: every text node and label attribute is looked up by its English
+     text (TextLocalization.RefreshAll in game). Keys and translations come from
+     the mod's Lang files; anything without a key stays English, like the game. */
+  const LANG = window.QZ_LANG || { langs: [["en-US", "English"]], keys: {} };
+  const PATS = Object.entries(LANG.keys).filter(([e]) => /\{\d+\}/.test(e)).map(([e, k]) => [
+    new RegExp(`^${e.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{\d+\}/g, "(.+)")}$`, "s"), k, [...e.matchAll(/\{(\d+)\}/g)].map((m) => m[1])
+  ]);
+  let lang = "en-US";
+  function tr(text) {
+    const t = LANG[lang];
+    if (!t || !text) return text;
+    const k = LANG.keys[text];
+    if (k) return t[k] ?? text;
+    for (const [re, key, order] of PATS) {
+      const m = t[key] && re.exec(text);
+      if (m) return t[key].replace(/\{(\d+)\}/g, (all, n) => (order.includes(n) ? tr(m[order.indexOf(n) + 1]) : all));
+    }
+    return text;
+  }
+  const TR_ATTRS = ["data-tip", "aria-label", "placeholder"];
+  const shownText = new WeakMap();
+  const shownAttr = new WeakMap();
+  const frozen = (n) => !!n?.closest?.(".qz-ke, .qz-kvchip, .qz-prow > span");
+  function trNode(n) {
+    if (n.nodeType === 3) {
+      if (!n.data.trim() || frozen(n.parentElement)) return;
+      let r = shownText.get(n);
+      if (!r || r.shown !== n.data) shownText.set(n, (r = { en: n.data }));
+      r.shown = tr(r.en);
+      if (n.data !== r.shown) n.data = r.shown;
+      return;
+    }
+    if (n.nodeType !== 1 || frozen(n)) return;
+    let rs = shownAttr.get(n);
+    if (!rs) shownAttr.set(n, (rs = {}));
+    for (const a of TR_ATTRS) {
+      const v = n.getAttribute(a);
+      if (v == null) continue;
+      if (!rs[a] || rs[a].shown !== v) rs[a] = { en: v };
+      rs[a].shown = tr(rs[a].en);
+      if (v !== rs[a].shown) n.setAttribute(a, rs[a].shown);
+    }
+  }
+  function localize(root) {
+    trNode(root);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) trNode(w.currentNode);
+  }
+  new MutationObserver((list) => {
+    for (const m of list) {
+      if (m.type === "childList") m.addedNodes.forEach(localize);
+      else trNode(m.target);
+    }
+  }).observe(panel, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
+  const langName = ([code, native]) => `${native} (${code})`;
+  function setLang(code) {
+    if (!LANG.langs.some(([c]) => c === code)) return;
+    lang = code;
+    panel.lang = code;
+    localize(panel);
+  }
+  setLang(new URLSearchParams(location.search).get("qzlang"));
 
   /* Fit the 1746x918 panel to the section; 0.85 matches the reference window. */
   const fit = () => stage.style.setProperty("--qz-scale", Math.min(0.85, stage.clientWidth / PW));
@@ -317,7 +382,7 @@
     wrap.style.setProperty("--open-h", `${62 + d.options.length * 50}px`);
     let value = d.v ?? d.def;
     const show = () => {
-      label.textContent = d.label ? `${d.label}: ${value}` : value;
+      label.replaceChildren(...(d.label ? [el("span", null, d.label), ": "] : []), el("span", null, value));
       changed(head, value !== d.def);
       const at = d.options.indexOf(value);
       [...ind.children].forEach((n, i) => n.classList.toggle("on", i === at));
@@ -508,6 +573,7 @@
     row.setAttribute("role", "radiogroup");
     for (const opt of d.options) {
       const b = btn("qz-chip qz-ring", opt);
+      b.dataset.opt = opt;
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", String(opt === d.def));
       b.addEventListener("click", () => {
@@ -517,7 +583,7 @@
       row.append(b);
     }
     row.set = (opt) => {
-      for (const c of row.children) c.setAttribute("aria-checked", String(c.textContent === opt));
+      for (const c of row.children) c.setAttribute("aria-checked", String(c.dataset.opt === opt));
     };
     return row;
   }
@@ -630,14 +696,16 @@
     }
   }
 
-  /* Short key names, as the key viewer and keybind rows print them. */
+  /* Short key names, KeyViewerOverlay.KeyCodeShortLabel. */
   const KEY_NAMES = {
     ShiftLeft: "L⇧", ShiftRight: "R⇧", ControlLeft: "LCtrl", ControlRight: "RCtrl", AltLeft: "LAlt", AltRight: "RAlt",
-    MetaLeft: "LCmd", MetaRight: "RCmd", Space: "␣", Enter: "↵", NumpadEnter: "↵", Backspace: "Back", Tab: "Tab", CapsLock: "Caps",
+    MetaLeft: "LWin", MetaRight: "RWin", Space: "␣", Enter: "↵", NumpadEnter: "N↵", Backspace: "Back", Tab: "⇥", CapsLock: "⇪",
+    NumpadAdd: "N+", NumpadSubtract: "N-", NumpadMultiply: "N*", NumpadDivide: "N/", NumpadDecimal: "N.", NumpadEqual: "N=",
+    NumLock: "NmLk", ScrollLock: "ScLk", PrintScreen: "PrtSc", Insert: "Ins", Delete: "Del", PageUp: "PgUp", PageDown: "PgDn", ContextMenu: "Menu",
     ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Minus: "-", Equal: "=", Backslash: "\\", BracketLeft: "[",
     BracketRight: "]", Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/", Backquote: "`", Escape: "Esc", IntlBackslash: "\\"
   };
-  const keyName = (code) => KEY_NAMES[code] || code.replace(/^Key|^Digit/, "").replace(/^Numpad/, "Num");
+  const keyName = (code) => KEY_NAMES[code] || code.replace(/^Key|^Digit/, "").replace(/^Numpad/, "N");
 
   /* Pages. Values shown are the ones in the reference screenshots. */
   const go_ = (key, i = 0) => () => go(NAV.find((c) => c.key === key), i);
@@ -686,7 +754,7 @@
     const tiles = [];
     const apply = () => {
       const q = filter.value.trim().toLowerCase();
-      for (const t of tiles) t.hidden = !t.dataset.name.toLowerCase().includes(q) || (chip === "On" && !t.on()) || (chip === "Off" && t.on());
+      for (const t of tiles) t.hidden = ![t.dataset.name, tr(t.dataset.name)].some((n) => n.toLowerCase().includes(q)) || (chip === "On" && !t.on()) || (chip === "Off" && t.on());
       for (const c of wrap.querySelectorAll(".qz-fcard")) {
         const ts = [...c.querySelectorAll(".qz-tile")];
         c.hidden = !ts.some((t) => !t.hidden);
@@ -1203,7 +1271,7 @@
     ] }] },
     { key: "settings", title: "Settings", icon: "gear", group: 2, pages: [{ title: "Settings", rows: [
       H("Language"),
-      G(D(null, "English (en-US)", ["English (en-US)", "한국어 (ko-KR)", "简体中文 (zh-CN)"]), B("Reload", "Reloads the translation files in game.", null, null, { w: 114 })),
+      G(D(null, langName(LANG.langs[0]), LANG.langs.map(langName), null, { v: langName(LANG.langs.find(([c]) => c === lang) || LANG.langs[0]), onChange: (v) => setLang(LANG.langs.find((l) => langName(l) === v)[0]) }), B("Reload", "Reloads the translation files in game.", null, null, { w: 114 })),
       H("Quartz"),
       T("Show Quartz Settings at Startup", false),
       T("Block game inputs while menu is open", true),
@@ -1254,8 +1322,8 @@
     Purple: [hx(143, 60, 255, 0.196), "ffffffff", "8d3effff", "ffffffff", "ffffffff", "000000ff", "8320db", "ffffff"],
     Ocean: [hx(40, 140, 255, 0.2), hx(220, 240, 255), hx(60, 160, 255), "ffffffff", "ffffffff", hx(10, 30, 60), "3ca0ff", "bee3ff"],
     Mint: [hx(40, 210, 150, 0.2), hx(225, 255, 240), hx(50, 220, 160), "ffffffff", "ffffffff", hx(10, 50, 35), "32dca0", "c8ffe8"],
-    Dark: [hx(46, 46, 47, 0.9), hx(121, 121, 121, 0.9), hx(113, 113, 113, 0.9), hx(255, 255, 255, 0.9), hx(121, 121, 121, 0.9), "ffffffff", "ffffff", "ffffff"],
-    Light: [hx(255, 255, 255, 0.85), hx(40, 40, 40), hx(200, 200, 200), hx(40, 40, 40), hx(40, 40, 40), "ffffffff", "ffffff", "ffffff"]
+    Dark: [hx(46, 46, 47, 0.9), hx(121, 121, 121, 0.9), hx(113, 113, 113, 0.9), hx(255, 255, 255, 0.9), hx(121, 121, 121, 0.9), "ffffffff", "ffffff", "9a9a9a"],
+    Light: [hx(255, 255, 255, 0.85), hx(40, 40, 40), hx(200, 200, 200), hx(40, 40, 40), hx(40, 40, 40), "ffffffff", "ffffff", "d0d0d0"]
   };
   const themeColors = (name, base) => THEMES[name] || [`${base}32`, "ffffffff", `${base}ff`, "ffffffff", "ffffffff", "000000ff", base, "ffffff"];
   const STYLE_KEYS = ["bg", "bgP", "bd", "bdP", "fc", "fcP"];
@@ -1272,13 +1340,31 @@
     20: [113, 51, 52, 116, 111, 45, 61, 92, 32, 98, 104, 44, 97, 304, 303, 13, 110, 103, 109, 107]
   };
   const BACK16 = [12, 13, 9, 8, 10, 11, 14, 15];
-  /* ponytail: the 24 and 108 key presets are plain grids, not the mod's DM Note presets. */
-  const FULL = ["Escape", ...Array.from({ length: 12 }, (_, i) => `F${i + 1}`), "PrintScreen", "ScrollLock", "Pause", "Insert", "Home",
-    "Backquote", ..."1234567890".split("").map((c) => `Digit${c}`), "Minus", "Equal", "Backspace", "PageUp", "NumLock", "NumpadDivide", "NumpadMultiply",
-    "Tab", ..."QWERTYUIOP".split("").map((c) => `Key${c}`), "BracketLeft", "BracketRight", "Backslash", "Delete", "End", "PageDown", "Numpad7",
-    "CapsLock", ..."ASDFGHJKL".split("").map((c) => `Key${c}`), "Semicolon", "Quote", "Enter", "Numpad8", "Numpad9", "NumpadSubtract", "Numpad4", "Numpad5", "Numpad6",
-    "ShiftLeft", ..."ZXCVBNM".split("").map((c) => `Key${c}`), "Comma", "Period", "Slash", "ShiftRight", "ArrowUp", "NumpadAdd", "Numpad1", "Numpad2", "Numpad3", "IntlBackslash", "ContextMenu",
-    "ControlLeft", "MetaLeft", "AltLeft", "Space", "AltRight", "MetaRight", "ControlRight", "ArrowLeft", "ArrowDown", "ArrowRight", "Numpad0", "NumpadDecimal", "NumpadEnter", "Lang1", "Lang2", "F13", "F14"];
+  /* KvPresets.Generate24KeyTab: the 16 key layout, a third row of Z X C V N M G K
+     under it (rain 3), and the stats pushed one row down. */
+  const THIRD_ROW = ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyN", "KeyM", "KeyG", "KeyK"];
+  /* KvPresets.Full108Slots: [code, column, row from the top, width in columns]. */
+  const run = (row, col, codes) => codes.map((c) => {
+    const [code, wu = 1] = [].concat(c);
+    const slot = [code, col, row, wu];
+    col += wu;
+    return slot;
+  });
+  const keysOf = (prefix, chars) => chars.split("").map((c) => prefix + c);
+  const FULL108 = [
+    ...run(0, 0, ["Escape"]), ...run(0, 2, ["F1", "F2", "F3", "F4"]), ...run(0, 6.5, ["F5", "F6", "F7", "F8"]),
+    ...run(0, 11, ["F9", "F10", "F11", "F12", "PrintScreen", "ScrollLock", "Pause"]),
+    ...run(1, 0, ["Backquote", ...keysOf("Digit", "1234567890"), "Minus", "Equal", ["Backspace", 2]]),
+    ...run(2, 0, [["Tab", 1.5], ...keysOf("Key", "QWERTYUIOP"), "BracketLeft", "BracketRight", ["Backslash", 1.5]]),
+    ...run(3, 0, [["CapsLock", 1.75], ...keysOf("Key", "ASDFGHJKL"), "Semicolon", "Quote", ["Enter", 2.25]]),
+    ...run(4, 0, [["ShiftLeft", 2.25], ...keysOf("Key", "ZXCVBNM"), "Comma", "Period", "Slash", ["ShiftRight", 2.75]]),
+    ...run(5, 0, [["ControlLeft", 1.25], ["MetaLeft", 1.25], ["AltLeft", 1.25], ["Space", 6.25], ["AltRight", 1.25], ["MetaRight", 1.25], ["ContextMenu", 1.25], ["ControlRight", 1.25]]),
+    ...run(1, 19, ["Insert", "Home", "PageUp"]), ...run(2, 19, ["Delete", "End", "PageDown"]), ...run(4, 20, ["ArrowUp"]), ...run(5, 19, ["ArrowLeft", "ArrowDown", "ArrowRight"]),
+    ...run(1, 22, ["NumLock", "NumpadDivide", "NumpadMultiply", "NumpadSubtract"]), ...run(2, 22, ["Numpad7", "Numpad8", "Numpad9", "NumpadAdd"]),
+    ...run(3, 22, ["Numpad4", "Numpad5", "Numpad6"]), ...run(4, 22, ["Numpad1", "Numpad2", "Numpad3"]), ...run(5, 22, [["Numpad0", 2], "NumpadDecimal"]), ...run(4, 25, ["NumpadEnter"])
+  ];
+  const TALL108 = new Set(["NumpadAdd", "NumpadEnter"]);
+  const GAP108 = 6;
 
   let nextId = 0;
   const nid = () => `e${++nextId}`;
@@ -1286,40 +1372,43 @@
     const c = themeColors(theme.name, theme.base);
     return { bg: c[0], bgP: c[1], bd: c[2], bdP: c[3], fc: c[4], fcP: c[5] };
   };
+  const RAIN3 = "ff00ff";
   const mkKey = (x, y, w, h, code, theme, row = 0) => ({
     id: nid(), kind: "key", x, y, w, h, code, label: "", ...baseStyle(theme), radius: 8, bw: 2, fs: 18, cOn: true, cAlign: "bottom", cFs: 14, cGap: 6,
-    rain: themeColors(theme.name, theme.base)[row ? 7 : 6], count: 0
+    rain: row === 2 ? RAIN3 : themeColors(theme.name, theme.base)[row ? 7 : 6], count: 0
   });
   const mkStat = (x, y, w, h, stat, theme) => ({
     id: nid(), kind: "stat", x, y, w, h, stat, label: stat === "kps" ? "KPS" : "Total", ...baseStyle(theme), radius: 8, bw: 2, fs: 16, cOn: true, cAlign: "right", cFs: 16, cGap: 6, count: 0
   });
+  /* gap null = the preset's own spacing (4 px, or 6 px for 108 keys). */
   function stockLayout(n, gap, theme) {
+    if (n === 108) return fullLayout(gap ?? GAP108, theme);
+    gap ??= 4;
     const pitch = 50 + gap;
     const X = (c) => c * pitch;
     const span = (c) => 50 * c + gap * (c - 1);
     const els = [];
     const codeFor = (slot) => UNITY[(SLOTS[n] || SLOTS[16])[slot]];
-    if (n === 24 || n === 108) {
-      const cols = n === 24 ? 8 : 18;
-      const codes = n === 24 ? [...SLOTS[16].map((u) => UNITY[u]), "KeyZ", "KeyX", "KeyC", "KeyV", "KeyN", "KeyM", "Comma", "Slash"] : FULL;
-      for (let i = 0; i < n; i++) els.push(mkKey(X(i % cols), Math.floor(i / cols) * pitch, 50, 50, codes[i], theme, Math.floor(i / cols) % 2));
-      const y = Math.ceil(n / cols) * pitch;
-      const half = Math.floor(cols / 2);
-      els.push(mkStat(0, y, span(half), 30, "kps", theme), mkStat(X(half), y, span(cols - half), 30, "total", theme));
-      return els;
+    if (n === 24) {
+      const base = stockLayout(16, gap, theme);
+      for (const e of base) if (e.kind === "stat") e.y += pitch;
+      return [...base, ...THIRD_ROW.map((code, i) => mkKey(X(i), pitch * 2, 50, 50, code, theme, 2))];
     }
     for (let i = 0; i < 8; i++) els.push(mkKey(X(i), 0, 50, 50, codeFor(i), theme));
     const row2 = (slots, cols, w = 50) => slots.forEach((s, i) => els.push(mkKey(X(cols[i]), pitch, w === 50 ? 50 : span(2), 50, codeFor(s), theme, 1)));
     const statsWide = (y) => els.push(mkStat(0, y, span(4), 30, "kps", theme), mkStat(X(4), y, span(4), 30, "total", theme));
     const statsSide = (y) => els.push(mkStat(0, y, span(2), 50, "kps", theme), mkStat(X(6), y, span(2), 50, "total", theme));
+    const bottomCount = () => els.forEach((e) => { if (e.kind === "stat") e.cAlign = "bottom"; });
     if (n === 8) statsWide(pitch);
     if (n === 10) {
       row2([8, 9], [2, 4], 2);
       statsSide(pitch);
+      bottomCount();
     }
     if (n === 12) {
       row2([9, 8, 10, 11], [2, 3, 4, 5]);
       statsSide(pitch);
+      bottomCount();
     }
     if (n === 14) {
       row2([8, 9, 10, 11, 12, 13], [1, 2, 3, 4, 5, 6]);
@@ -1329,10 +1418,21 @@
       row2(BACK16, [0, 1, 2, 3, 4, 5, 6, 7]);
       if (n === 16) statsWide(pitch * 2);
       else {
-        [17, 16, 18, 19].forEach((s, i) => els.push(mkKey(X(2 + i), pitch * 2, 50, 50, codeFor(s), theme)));
+        [17, 16, 18, 19].forEach((s, i) => els.push(mkKey(X(2 + i), pitch * 2, 50, 50, codeFor(s), theme, 2)));
         statsSide(pitch * 2);
       }
     }
+    return els;
+  }
+  /* KvPresets.Generate108KeyTab: no counters and no rain on the keys; the nav and
+     numpad columns are pulled four columns left; KPS and Total sit under the board. */
+  function fullLayout(gap, theme) {
+    const p = 50 + gap;
+    const els = FULL108.map(([code, col, row, wu]) => Object.assign(
+      mkKey(col * p - (col >= 19 ? 4 * p : 0), row * p, wu * p - gap, TALL108.has(code) ? 2 * p - gap : 50, code, theme),
+      { cOn: false, noRain: true }));
+    const y = 5 * p + 50 + 12;
+    els.push(mkStat(2 * p, y, 3 * p - gap, 30, "kps", theme), mkStat(5 * p, y, 3 * p - gap, 30, "total", theme));
     return els;
   }
   const FOOT_CODES = ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyN", "KeyM", "Comma", "Slash", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"];
@@ -1365,7 +1465,7 @@
     foot: null,
     edit: "custom-quartz",
     theme: { name: "Quartz", base: "8d3eff" },
-    gap: 4,
+    gap: null,
     view: "quick",
     s: { outside: true, scale: 1, footScale: 1, rain: true, reverse: false, speed: 450, height: 200, fade: 60, counter: true, outline: true, kps: true, total: true }
   };
@@ -1709,6 +1809,7 @@
     quickRefs.themes = r;
     for (const name of [...Object.keys(THEMES), "Custom"]) {
       const b = btn("qz-theme qz-ring", name);
+      b.dataset.name = name;
       const c = themeColors(name, kv.theme.base);
       b.style.setProperty("--bd", rgba(c[2]));
       b.style.setProperty("--fc", name === "Light" ? "#282828" : name === "Dark" ? "#797979" : "#fff");
@@ -1724,7 +1825,7 @@
     if (quickRefs.your) quickRefs.your.textContent = `Your layout: ${keyCount(hand)} keys`;
     if (quickRefs.name && document.activeElement !== quickRefs.name.input) quickRefs.name.input.value = hand.name;
     quickRefs.foot?.set(kv.foot ? `${tabById(kv.foot).els.length} Keys` : "None");
-    quickRefs.themes?.querySelectorAll(".qz-theme").forEach((b) => b.classList.toggle("on", b.textContent === kv.theme.name));
+    quickRefs.themes?.querySelectorAll(".qz-theme").forEach((b) => b.classList.toggle("on", b.dataset.name === kv.theme.name));
     if (quickRefs.themes) quickRefs.themes.lastChild.style.setProperty("--fill", `color-mix(in srgb, #${kv.theme.base} 72%, #000)`);
     paintCards();
   }
@@ -1808,7 +1909,7 @@
       FONT(),
       SPLIT(
         ST("Size", 1, 0.2, 4, 0.05, "0.00 x", { tip: "How big the whole key viewer is on screen." }),
-        ST("Gap Between Keys", 5, 0, 30, 1, "0 px", { v: kv.gap, tip: "Space between neighbouring keys. Wide keys stretch so the rows stay lined up.", onChange: relayout })
+        ST("Gap Between Keys", 5, 0, 30, 1, "0 px", { v: kv.gap ?? 4, tip: "Space between neighbouring keys. Wide keys stretch so the rows stay lined up.", onChange: relayout })
       ),
       T("Key Outline", true, "Draws a border around every key.", { compact: true, onChange: (on) => {
         record();
@@ -2649,6 +2750,7 @@
     for (const t of kv.tabs.filter((x) => !!x.foot === foot)) {
       const shown = t.id === (foot ? kv.foot : kv.hand);
       const c = btn(`qz-kvchip${shown ? " shown" : ""}${t.id === kv.edit ? " edit" : ""}`, t.name);
+      c.dataset.tab = t.id;
       c.addEventListener("click", () => {
         if (c.dataset.dragged) return delete c.dataset.dragged;
         if (foot) kv.foot = t.id;
@@ -2672,7 +2774,7 @@
         record();
         const list = kv.tabs;
         const a = list.indexOf(t);
-        const other = list.find((x) => x.name === sib.textContent && !!x.foot === foot);
+        const other = list.find((x) => x.id === sib.dataset.tab);
         const b = list.indexOf(other);
         [list[a], list[b]] = [list[b], list[a]];
         c.dataset.dragged = "1";
@@ -2919,7 +3021,11 @@
     const q = searchInput.value.trim().toLowerCase();
     results.replaceChildren();
     const seen = new Set();
-    hits = q ? index.filter((h) => h.label.toLowerCase().includes(q)).sort((a, b) => a.label.toLowerCase().indexOf(q) - b.label.toLowerCase().indexOf(q)).filter((h) => {
+    const at = (h) => {
+      const i = tr(h.label).toLowerCase().indexOf(q);
+      return i >= 0 ? i : h.label.toLowerCase().includes(q) ? 999 : -1;
+    };
+    hits = q ? index.filter((h) => at(h) >= 0).sort((a, b) => at(a) - at(b)).filter((h) => {
       const k = `${h.label}|${h.cat.key}|${h.i}`;
       return !seen.has(k) && seen.add(k);
     }).slice(0, 8) : [];
@@ -2927,7 +3033,7 @@
     results.classList.toggle("open", q.length > 0);
     hits.forEach((h, n) => {
       const b = btn(n === 0 ? "sel" : "", h.label);
-      b.append(el("small", null, [h.cat.title, h.cat.pages.length > 1 && !h.page ? h.cat.pages[h.i].title : null, ...h.path].filter(Boolean).join(" › ")));
+      b.append(el("small", null, [h.cat.title, h.cat.pages.length > 1 && !h.page ? h.cat.pages[h.i].title : null, ...h.path].filter(Boolean).map(tr).join(" › ")));
       b.addEventListener("pointerdown", (e) => e.preventDefault());
       b.addEventListener("click", () => jump(h));
       results.append(b);

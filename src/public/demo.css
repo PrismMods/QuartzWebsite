@@ -61,6 +61,15 @@
   user-select: none;
 }
 
+/* FontManager.AttachFallbacks: SUIT carries Latin and Hangul, then a CJK font for Hanzi. */
+.qz:lang(ko) {
+  font-family: SUIT, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", var(--sans);
+}
+
+.qz:lang(zh) {
+  font-family: SUIT, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", var(--sans);
+}
+
 .qz::after {
   content: "";
   position: absolute;
