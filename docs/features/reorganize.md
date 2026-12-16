@@ -4,11 +4,13 @@ Reorganize mode is where you place Quartz's overlays on screen: drag them, resiz
 
 ## Where to find it
 
-Press the menu key (default ++alt+k++). Instead of the settings window, it opens the reorganize hub: the game dims, every overlay becomes movable, and the middle of the screen offers two buttons.
+Press the menu key (default ++alt+k++). Instead of the settings window, it opens the reorganize hub: the game dims, every overlay becomes movable, and the middle of the screen offers these buttons.
 
 | Button | What it does |
 |--------|--------------|
 | **Settings** | Opens the settings window on top of the hub. Its close button takes you back to the hub, not out of Quartz. |
+| **Saved Positions** | Opens a panel beside the hub for saving and loading overlay positions (see below). |
+| **Bring Overlays On Screen** | Moves every overlay that sits partly or fully off the screen back inside it. |
 | **Close** | Leaves reorganize mode and closes Quartz. |
 
 ++esc++ steps back one level at a time: first it deselects the overlay you picked, then it closes the settings window if it's open, and finally it closes the hub. The menu key itself can be changed with **Toggle Menu Keybind** on the **Settings** page.
@@ -24,6 +26,16 @@ Press the menu key (default ++alt+k++). Instead of the settings window, it opens
 The selected overlay also gets a small panel with its name and **X Position**, **Y Position**, **Size**, and **Rotation** sliders for exact values. Drag the panel by its background to move it out of the way; it reopens where you left it.
 
 Everything Quartz draws on screen joins in: the Key Viewer (and its foot keys and tabub picture), Combo, Judgement, Progress Bar, Song Title, Panels, the Practice Difficulty readout, and a stand-in for the Calibration popup.
+
+## Saved positions
+
+**Saved Positions** keeps named snapshots of where your overlays sit, so you can switch between setups.
+
+- The **Overlay** dropdown at the top picks what a save covers: **All Overlays** saves and loads every overlay at once, or pick one overlay (the Key Viewer, Combo, Judgement, Song Title, Progress Bar, the Practice Difficulty readout, or a single panel) to save just that one.
+- Type a name and press **Save Position**. Leave the name empty and it's called *Position 1*, *Position 2* and so on.
+- Each saved position gets a row: edit its name and press ++enter++ to rename it, press **Load** to move the overlays back, or hold **Delete** to remove it.
+
+A Key Viewer save also keeps its size and the foot keys' placement. Panel saves follow the panel's place in the panel list, so deleting or reordering panels can point a save at a different panel. Saved positions belong to the active [profile](profiles.md).
 
 ## Anchors
 
