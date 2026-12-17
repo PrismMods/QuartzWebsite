@@ -1,0 +1,5 @@
+{
+  "name": "quartz-tuf-proxy",
+  "private": true,
+  "type": "module"
+}
