@@ -3,10 +3,19 @@ const loaderTabs = document.querySelector(".loader-tabs");
 const loaderButtons = [...document.querySelectorAll("[data-loader]")];
 // Screenshot carousel slides — add new preview images here, one entry per slide.
 const screenshots = [
-  { src: "assets/reorganize.png", caption: "Reorganize Hub" },
-  { src: "assets/credits.png", caption: "Credits Screen" },
+  { src: "assets/shots/home.webp", caption: "Settings Window" },
   { src: "assets/ingame.png", caption: "In-Game HUD" },
-  { src: "assets/settings.png", caption: "Settings Window" }
+  { src: "assets/shots/features.webp", caption: "Features" },
+  { src: "assets/shots/keyviewer.webp", caption: "Key Viewer Quick Setup" },
+  { src: "assets/shots/keyviewer-editor.webp", caption: "Key Viewer Editor" },
+  { src: "assets/shots/progressbar.webp", caption: "Progress Bar" },
+  { src: "assets/shots/reorganize.webp", caption: "Reorganize Hub" },
+  { src: "assets/shots/saved-positions.webp", caption: "Saved Positions" },
+  { src: "assets/shots/tuf-levels.webp", caption: "TUF Level Browser" },
+  { src: "assets/shots/tuf-packs.webp", caption: "TUF Packs" },
+  { src: "assets/shots/optimizer.webp", caption: "Optimizer" },
+  { src: "assets/shots/credits.webp", caption: "Credits" },
+  { src: "assets/shots/credits-works.webp", caption: "Ported Work" }
 ];
 let isInstallVisible = false;
 let currentLoader = "";
