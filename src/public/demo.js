@@ -197,7 +197,7 @@
   const TR_ATTRS = ["data-tip", "aria-label", "placeholder"];
   const shownText = new WeakMap();
   const shownAttr = new WeakMap();
-  const frozen = (n) => !!n?.closest?.(".qz-ke, .qz-kvchip, .qz-prow > span, .qz-cr, .qz-cr-word");
+  const frozen = (n) => !!n?.closest?.(".qz-ke, .qz-kvchip, .qz-prow > span, .qz-cr, .qz-cr-word, .qz-raw");
   function trNode(n) {
     if (n.nodeType === 3) {
       if (!n.data.trim() || frozen(n.parentElement)) return;
@@ -804,7 +804,81 @@
     return wrap;
   }
 
-  /* TUF browser: a static sample of the list; buttons explain what they do in game. */
+  /* TUF browser: the same list requests the mod makes (TufApiClient, TufPackApiClient),
+     sent through the quartz-tuf-proxy worker because TUF's API sends no CORS header for
+     this site. If TUF can't be reached, the static sample below stands in. Buttons that
+     act in game explain what they do. */
+  const TUF_PROXY = "https://quartz-tuf-proxy.quartzi18n.workers.dev";
+  const TUF_API = (() => {
+    const o = (new URLSearchParams(location.search).get("tufapi") || "").replace(/\/+$/, "");
+    return /^https?:\/\/[^/?#\s]+$/.test(o) ? o : TUF_PROXY;
+  })();
+  async function tufGet(path, signal) {
+    if (TUF_API.includes("<")) throw new Error("No TUF proxy set.");
+    const r = await fetch(`${TUF_API}/${path}`, { signal, credentials: "omit" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  }
+  let tufDiffsReq = null;
+  const tufDiffs = () => (tufDiffsReq ??= tufGet("v2/database/difficulties").then((list) => {
+    const m = new Map();
+    for (const d of Array.isArray(list) ? list : []) m.set(d.id, { name: d.name || "Unranked", color: d.color || "#FFFFFF", rank: d.sortOrder | 0 });
+    return m;
+  }).catch((e) => {
+    tufDiffsReq = null;
+    throw e;
+  }));
+  const RANKED = ["P", "G", "U"].flatMap((b) => Array.from({ length: 20 }, (_, i) => `${b}${i + 1}`));
+  const SPECIAL = ["Unranked", "Censored", "Impossible"];
+  const QUANTUM = ["Qq", "GQ0 (G1~G4)", "GQ1 (G5~G8)", "GQ2 (G9~G12)", "GQ3 (G13~G16)", "GQ4 (G17~G20)", "UQ0 (U1~U4)", "UQ1 (U5~U8)", "UQ2 (U9~U12)", "UQ3 (U13~U16)", "UQ4 (U17~U20)"];
+  const LEVEL_SORT = { Recent: "RECENT", Difficulty: "DIFF", Clears: "CLEARS", Likes: "LIKES" };
+  const PACK_SORT = { Recent: "RECENT", Name: "NAME", Levels: "LEVELS" };
+  const tufQuery = (q) => q.normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, 128);
+  const fmtN = (n) => (Math.max(0, Number(n) || 0)).toLocaleString("en-US");
+  function tufCredits(list) {
+    const ch = [];
+    const other = [];
+    for (const c of Array.isArray(list) ? list : []) {
+      const n = c?.creator?.name;
+      if (n && n.trim()) (/charter/i.test(c.role || "") ? ch : other).push(n);
+    }
+    const pick = ch.length ? ch : other;
+    return pick.length ? pick.slice(0, 3).join(" & ") + (pick.length > 3 ? " …" : "") : null;
+  }
+  /* TufThumbnail: YouTube links map straight to i.ytimg.com; Bilibili covers need an API call, so they're skipped. */
+  function ytThumb(link) {
+    for (const tok of String(link || "").split(/\s+/)) {
+      let u;
+      try { u = new URL(tok); } catch { continue; }
+      if (!/^https?:$/.test(u.protocol)) continue;
+      const host = u.hostname.toLowerCase().replace(/^www\./, "").replace(/^m\./, "");
+      let id = null;
+      if (host === "youtu.be") id = u.pathname.replace(/^\/+|\/+$/g, "");
+      else if (host === "youtube.com" || host === "youtube-nocookie.com") id = /^\/watch\/?$/.test(u.pathname) ? u.searchParams.get("v") : u.pathname.match(/^\/(?:embed|shorts|v|live)\/([^/]+)/)?.[1];
+      if (id && /^[\w-]{11}$/.test(id)) return `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+    }
+    return null;
+  }
+  function tufIcon(url) {
+    let u;
+    try { u = new URL(url); } catch { return null; }
+    if (u.protocol !== "https:" || !/^(api|cdn)\.tuforums\.com$/i.test(u.hostname)) return null;
+    return `https://${u.hostname}${u.pathname.replace(/\/original$/, "/medium")}`;
+  }
+  const tufLevel = (r, diff) => ({
+    id: r.id | 0,
+    song: r.song || "Unknown song",
+    artist: r.artist || "Unknown artist",
+    creator: (r.creator || r.charter || "").trim() || tufCredits(r.levelCredits) || "Unknown creator",
+    diff: diff?.name || "Unranked",
+    color: /^#[0-9a-f]{3,8}$/i.test(diff?.color || "") ? diff.color : "#FFFFFF",
+    rank: diff?.rank ?? 0,
+    clears: r.clears | 0,
+    likes: r.likes | 0,
+    dl: r.dlLink || r.dl || "",
+    suffix: r.suffix || "",
+    thumb: ytThumb(r.videoLink)
+  });
   const LEVELS = [
     [5, "U4", "Hello (BPM) 2021", "Camellia (かめりあ) · Nephrolepis | 2seehyun · ✓ 317 ♥ 47 · 12.0 MB", true, "#6b2a30,#d8c9c2 40%,#3b1a20"],
     [1617, "U2", "戦", "ルゼ · Tanishy · ✓ 210 ♥ 10", false, "#2a0910,#5a1020 50%,#1d0a12"],
@@ -823,24 +897,310 @@
     ["LOTY", "192 levels · ♥ 13 · BPM=RT, Blackmagik Blazing, Inferno (Nerfed)", "#0a0a0c,#2a2a30 60%,#0a0a0c"],
     ["Team AOL", "29 levels · ♥ 11 · Secret Message, S.SG, SOULBLADE", "#4a4a4c,#8a8a8c 60%,#5a5a5c"]
   ];
+  function sampleRow(item, packs) {
+    const row = el("div", "qz-tuf-row");
+    const bg = el("i", "bg");
+    bg.style.background = `linear-gradient(90deg, ${packs ? item[2] : item[5]})`;
+    const text = el("div", "txt");
+    if (packs) {
+      text.append(el("b", null, item[0]), el("small", null, item[1]));
+    } else {
+      const meta = el("div", "meta");
+      meta.append(el("span", null, `#${item[0]}`), el("span", "diff", item[1]));
+      if (item[4]) meta.append(el("span", "ok", "Up to date"));
+      text.append(meta, el("b", null, item[2]), el("small", null, item[3]));
+      const acts = el("div", "acts");
+      if (item[4]) {
+        const del = btn("qz-tuf-del qz-ring");
+        del.setAttribute("aria-label", "Delete level");
+        del.append(mask("i-trash.png"));
+        del.addEventListener("click", () => toast("Deletes the downloaded level in game."));
+        acts.append(del);
+      }
+      acts.append(buttonRow({ label: item[4] ? "Load" : "Download", toast: item[4] ? "Opens the level in the editor in game." : "Downloads the level from TUF in game." }));
+      row.append(acts);
+    }
+    row.prepend(bg, text);
+    return row;
+  }
+  function liveLevelRow(lv, indent = 0) {
+    const row = el("div", "qz-tuf-row");
+    if (indent) row.style.marginLeft = `${indent}px`;
+    const bg = el("i", "bg");
+    if (lv.thumb) bg.style.backgroundImage = `url("${lv.thumb}")`;
+    const text = el("div", "txt");
+    text.style.borderLeftColor = lv.color;
+    const meta = el("div", "meta");
+    const diff = el("span", "diff qz-raw", lv.diff);
+    diff.style.color = lv.color;
+    meta.append(el("span", null, `#${lv.id}`), diff);
+    text.append(meta, el("b", "qz-raw", lv.song), el("small", "qz-raw", `${lv.artist}  ·  ${lv.creator}  ·  ✓ ${fmtN(lv.clears)}  ♥ ${fmtN(lv.likes)}`));
+    const acts = el("div", "acts");
+    acts.append(lv.dl
+      ? buttonRow({ label: "Download", toast: "Downloads the level from TUF in game." })
+      : lv.suffix
+        ? buttonRow({ label: "Play", toast: "Plays this official level in game." })
+        : buttonRow({ label: "Unavailable", kind: "secondary", toast: "TUF has no download for this level." }));
+    row.append(bg, text, acts);
+    return row;
+  }
+  function tufStatus(text, { loading, retry } = {}) {
+    const s = el("div", `qz-tuf-status${loading ? " loading" : ""}`);
+    s.append(el("span", null, text));
+    if (retry) s.append(buttonRow({ label: "Retry", kind: "secondary", action: retry }));
+    return s;
+  }
   function tufList(packs) {
     const wrap = el("div", "qz-contents");
     const head = el("div", "qz-tuf-head");
     head.append(el("span", "qz-h1", packs ? "Packs" : "TUF"), el("span", "qz-muted small", packs ? "Browse level packs, open one, then load its levels." : "Browse community levels, download them, then load them in the editor."));
+    const st = { query: "", sort: "Recent", asc: false, min: 0, max: RANKED.length - 1, special: new Set(), quantum: false };
+    const list = el("div", "qz-tuf-list");
+    const foot = el("div", "qz-tuf-foot");
+    const note = el("div", "qz-tuf-note");
+    note.hidden = true;
+    let ctl = null;
+    let debounce = 0;
+    let offset = 0;
+    let more = false;
+    let busy = false;
+    let detail = null;
+    let saved = null;
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting) && more && !busy && !detail) load(true);
+    });
+    io.observe(foot);
+    const rewatch = () => {
+      io.unobserve(foot);
+      io.observe(foot);
+    };
+    const enc = encodeURIComponent;
+    function path(off) {
+      const q = enc(st.query);
+      if (packs) return `v2/database/levels/packs?limit=30&offset=${off}&sort=${PACK_SORT[st.sort]}&order=${st.asc ? "ASC" : "DESC"}&query=${q}`;
+      let p = `v2/database/levels?limit=50&offset=${off}&query=${q}&pguRange=${enc(RANKED[st.min])},${enc(RANKED[st.max])}&sort=${LEVEL_SORT[st.sort]}_${st.asc ? "ASC" : "DESC"}&deletedFilter=hide`;
+      const picked = [...SPECIAL.filter((n) => st.special.has(n)), ...(st.quantum ? QUANTUM : [])];
+      if (picked.length) p += `&specialDifficulties=${enc(picked.join(","))}`;
+      return p;
+    }
+    const loadingText = () => (packs ? "Loading packs…" : "Loading levels…");
+    function showFoot() {
+      if (!list.children.length) foot.replaceChildren(tufStatus(packs ? "No packs match your search." : "No levels match your search."));
+      else if (more) foot.replaceChildren(tufStatus(loadingText(), { loading: true }));
+      else foot.replaceChildren(tufStatus("End of results"));
+      rewatch();
+    }
+    function fresh() {
+      ctl?.abort();
+      ctl = new AbortController();
+      clearTimeout(debounce);
+      return ctl.signal;
+    }
+    async function load(append) {
+      const sig = fresh();
+      busy = true;
+      if (!append) {
+        detail = saved = null;
+        list.replaceChildren();
+        offset = 0;
+        more = false;
+        foot.replaceChildren(tufStatus(loadingText(), { loading: true }));
+      }
+      try {
+        const d = await tufGet(path(append ? offset : 0), sig);
+        if (sig.aborted) return;
+        const items = packs ? d?.packs : d?.results;
+        if (!Array.isArray(items)) throw new Error("TUF returned malformed data.");
+        for (const r of items) list.append(packs ? packRow(r) : liveLevelRow(tufLevel(r, r.difficulty)));
+        offset += items.length;
+        more = items.length > 0 && (packs ? offset < (d.total | 0) : !!d.hasMore);
+        note.hidden = true;
+        busy = false;
+        showFoot();
+      } catch (e) {
+        if (sig.aborted) return;
+        busy = false;
+        if (append) {
+          foot.replaceChildren(tufStatus(packs ? "Couldn't load TUF packs." : "Couldn't load TUF levels.", { retry: () => load(true) }));
+          return;
+        }
+        more = false;
+        list.replaceChildren(...(packs ? PACKS : LEVELS).map((item) => sampleRow(item, packs)));
+        note.replaceChildren(el("b", null, "Offline sample"), el("span", null, "Couldn't reach TUF. Check your connection."), buttonRow({ label: "Retry", kind: "secondary", action: () => load(false) }));
+        note.hidden = false;
+        foot.replaceChildren();
+      }
+    }
+    function packRow(r) {
+      const owner = r.packOwner || {};
+      const p = {
+        id: String(r.id ?? ""),
+        name: r.name || "Untitled pack",
+        owner: owner.nickname || owner.username || "Unknown",
+        count: (r.levelCount ?? r.totalLevelCount) | 0,
+        fav: r.favoritesCount | 0,
+        preview: (Array.isArray(r.packItems) ? r.packItems : []).map((i) => i?.referencedLevel?.song).filter(Boolean).slice(0, 3),
+        icon: tufIcon(r.iconUrl)
+      };
+      const row = el("div", "qz-tuf-row click");
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      const bg = el("i", "bg");
+      if (p.icon) bg.style.backgroundImage = `url("${p.icon}")`;
+      const text = el("div", "txt");
+      const small = el("small");
+      small.append(el("span", null, `${p.count} levels`), el("span", "qz-raw", `  ·  ${p.owner}  ·  ♥ ${fmtN(p.fav)}${p.preview.length ? `  ·  ${p.preview.join(", ")}` : ""}`));
+      text.append(el("b", "qz-raw", p.name), small);
+      row.append(bg, text);
+      const open = () => /^[\w-]{1,64}$/.test(p.id) && openPack(p);
+      row.addEventListener("click", open);
+      row.addEventListener("keydown", (e) => e.key === "Enter" && open());
+      return row;
+    }
+    function materialize(nodes, diffs, seen) {
+      const out = [];
+      const sorted = (Array.isArray(nodes) ? nodes : []).map((n, i) => [n, i]).sort((a, b) => ((a[0]?.sortOrder | 0) - (b[0]?.sortOrder | 0)) || a[1] - b[1]);
+      for (const [n] of sorted) {
+        if (!n || typeof n !== "object") continue;
+        if (n.type === "folder") {
+          out.push({ folder: true, key: n.id, name: n.name || "Folder", children: materialize(n.children, diffs, seen) });
+          continue;
+        }
+        const rl = n.referencedLevel;
+        if (!rl || typeof rl !== "object") continue;
+        const id = (rl.id | 0) || (n.levelId | 0);
+        if (id <= 0 || seen.has(id)) continue;
+        seen.add(id);
+        out.push({ level: tufLevel({ ...rl, id }, diffs.get(rl.diffId) || { name: "Unranked", color: "#FFFFFF", rank: 0 }) });
+      }
+      return out;
+    }
+    const countLevels = (items) => items.reduce((s, i) => s + (i.folder ? countLevels(i.children) : 1), 0);
+    function backRow(p) {
+      const b = btn("qz-tuf-back qz-ring");
+      b.append(el("span", null, "←"), el("b", "qz-raw", p.name), el("span", "count", `${p.count} levels`));
+      b.addEventListener("click", closePack);
+      return b;
+    }
+    function closePack() {
+      ctl?.abort();
+      if (!saved) return load(false);
+      const page = wrap.closest(".qz-page");
+      list.replaceChildren(...saved.rows);
+      foot.replaceChildren(...saved.foot);
+      detail = null;
+      busy = false;
+      if (page) page.scrollTop = saved.scroll;
+      saved = null;
+      rewatch();
+    }
+    async function openPack(p) {
+      const sig = fresh();
+      const page = wrap.closest(".qz-page");
+      if (!detail) saved = { rows: [...list.children], foot: [...foot.children], scroll: page?.scrollTop || 0 };
+      detail = { pack: p, items: [], sort: "Pack Order", asc: true, open: new Set() };
+      busy = false;
+      list.replaceChildren(backRow(p));
+      foot.replaceChildren(tufStatus("Loading pack levels…", { loading: true }));
+      if (page) page.scrollTop = 0;
+      try {
+        const [d, diffs] = await Promise.all([tufGet(`v2/database/levels/packs/${enc(p.id)}?tree=true`, sig), tufDiffs()]);
+        if (sig.aborted || detail?.pack !== p) return;
+        detail.items = materialize(d?.items ?? d?.pack?.items, diffs, new Set());
+        renderDetail();
+      } catch {
+        if (sig.aborted || detail?.pack !== p) return;
+        foot.replaceChildren(tufStatus("Couldn't load this pack.", { retry: () => openPack(p) }));
+      }
+    }
+    function sortItems(items) {
+      if (detail.sort === "Pack Order") return items;
+      const key = detail.sort === "Difficulty" ? (i) => i.level.rank : (i) => i.level.clears;
+      const levels = items.filter((i) => !i.folder).sort((a, b) => (key(a) - key(b)) * (detail.asc ? 1 : -1));
+      let n = 0;
+      return items.map((i) => (i.folder ? i : levels[n++]));
+    }
+    function renderDetail() {
+      const rows = [backRow(detail.pack)];
+      if (!countLevels(detail.items)) {
+        list.replaceChildren(...rows);
+        foot.replaceChildren(tufStatus("This pack has no playable levels."));
+        return;
+      }
+      const bar = el("div", "qz-tuf-filters");
+      const sorts = render(CH(["Pack Order", "Difficulty", "Clears"], detail.sort, { cls: "qz-tuf-sort", onChange: (o) => {
+        detail.sort = o;
+        renderDetail();
+      } }));
+      const dir = btn(`qz-chip qz-ring${detail.asc ? " flip" : ""}`, "");
+      dir.append(mask("i-chevrondown.png"));
+      dir.setAttribute("aria-label", "Sort direction");
+      dir.addEventListener("click", () => {
+        detail.asc = !detail.asc;
+        renderDetail();
+      });
+      bar.append(sorts, dir);
+      rows.push(bar);
+      const add = (items, depth) => {
+        for (const it of sortItems(items)) {
+          if (!it.folder) {
+            rows.push(liveLevelRow(it.level, depth * 26));
+            continue;
+          }
+          const open = detail.open.has(it.key);
+          const f = btn(`qz-tuf-folder qz-ring${open ? " open" : ""}`);
+          if (depth) f.style.marginLeft = `${depth * 26}px`;
+          f.setAttribute("aria-expanded", String(open));
+          f.append(mask("triangle.png", "qz-tri"), el("b", "qz-raw", it.name), el("span", "count", `${countLevels(it.children)} levels`));
+          f.addEventListener("click", () => {
+            if (!detail.open.delete(it.key)) detail.open.add(it.key);
+            renderDetail();
+          });
+          rows.push(f);
+          if (open) add(it.children, depth + 1);
+        }
+      };
+      add(detail.items, 0);
+      list.replaceChildren(...rows);
+      foot.replaceChildren();
+    }
+
     const bar = el("div", "qz-tuf-bar");
-    bar.append(inputRow({ label: packs ? "Search packs…" : "Search levels…", icon: "search", noDot: true, compact: true }), buttonRow({ label: "Refresh", kind: "secondary", toast: "Fetches the list from TUF in game." }));
-    const sorts = render(CH(packs ? ["Recent", "Name", "Levels"] : ["Recent", "Difficulty", "Clears", "Likes"], packs ? "Recent" : "Clears", { cls: "qz-tuf-sort" }));
+    bar.append(
+      inputRow({ label: packs ? "Search packs…" : "Search levels…", icon: "search", noDot: true, compact: true, onInput: (v) => {
+        const q = tufQuery(v);
+        if (q === st.query) return;
+        st.query = q;
+        const sig = fresh();
+        detail = saved = null;
+        list.replaceChildren();
+        foot.replaceChildren(tufStatus(loadingText(), { loading: true }));
+        debounce = setTimeout(() => !sig.aborted && load(false), 300);
+      } }),
+      buttonRow({ label: "Refresh", kind: "secondary", action: () => load(false) })
+    );
+    const sorts = render(CH(packs ? ["Recent", "Name", "Levels"] : ["Recent", "Difficulty", "Clears", "Likes"], "Recent", { cls: "qz-tuf-sort", onChange: (o) => {
+      if (o === st.sort && !detail) return;
+      st.sort = o;
+      load(false);
+    } }));
     const dir = btn("qz-chip qz-ring", "");
     dir.append(mask("i-chevrondown.png"));
     dir.setAttribute("aria-label", "Sort direction");
-    dir.addEventListener("click", () => dir.classList.toggle("flip"));
+    dir.addEventListener("click", () => {
+      st.asc = !st.asc;
+      dir.classList.toggle("flip", st.asc);
+      load(false);
+    });
     const filters = el("div", "qz-tuf-filters");
     filters.append(sorts, dir);
+    const special = el("div", "qz-tuf-special");
+    special.hidden = true;
     if (!packs) {
       for (const f of ["Installed", "Updates"]) {
         const b = btn("qz-chip qz-ring wide", f);
         b.setAttribute("aria-pressed", "false");
-        b.addEventListener("click", () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")));
+        b.addEventListener("click", () => toast(f === "Installed" ? "Shows the levels you downloaded in game." : "Checks your downloaded levels for updates in game."));
         filters.append(b);
       }
       const gridB = btn("qz-chip qz-ring", "");
@@ -848,46 +1208,71 @@
       gridB.setAttribute("aria-label", "Grid view");
       gridB.addEventListener("click", () => toast("Grid view is in TUF's Settings tab in game."));
       filters.append(gridB, el("span", "qz-grow"));
-      for (const f of ["Special", "Quantum"]) filters.append(buttonRow({ label: f, kind: "secondary qz-tuf-diff", toast: `Shows ${f} difficulties in game.` }));
+      const press = (b, on) => b.setAttribute("aria-pressed", String(on));
+      filters.append(
+        buttonRow({ label: "Special", kind: "secondary qz-tuf-diff", action: (b) => {
+          special.hidden = !special.hidden;
+          press(b, !special.hidden);
+        } }),
+        buttonRow({ label: "Quantum", kind: "secondary qz-tuf-diff", action: (b) => {
+          st.quantum = !st.quantum;
+          press(b, st.quantum);
+          load(false);
+        } })
+      );
+      for (const name of SPECIAL) {
+        const c = btn("qz-chip qz-ring wide", name);
+        press(c, false);
+        c.addEventListener("click", () => {
+          if (!st.special.delete(name)) st.special.add(name);
+          press(c, st.special.has(name));
+          load(false);
+        });
+        special.append(c);
+      }
     }
-    wrap.append(head, bar, filters);
+    wrap.append(head, bar, filters, special);
     if (!packs) {
       const range = el("div", "qz-tuf-range");
       const r1 = el("div", "qz-tuf-rlabel");
-      r1.append(el("span", null, "Difficulty range"), el("span", null, "U1 — U20"));
+      const shown = el("span", "qz-raw");
+      r1.append(el("span", null, "Difficulty range"), shown);
       const track = el("div", "qz-tuf-track");
-      track.append(el("i"), el("i"));
+      const lo = el("i");
+      const hi = el("i");
+      track.append(lo, hi);
+      const last = RANKED.length - 1;
+      const place = () => {
+        lo.style.left = `calc(${(st.min / last) * 100}% - 9px)`;
+        hi.style.left = `calc(${(st.max / last) * 100}% - 9px)`;
+        shown.textContent = `${RANKED[st.min]} — ${RANKED[st.max]}`;
+      };
+      place();
+      track.addEventListener("pointerdown", (e) => {
+        const box = track.getBoundingClientRect();
+        const at = (ev) => Math.round(Math.min(1, Math.max(0, (ev.clientX - box.left) / box.width)) * last);
+        const v = at(e);
+        const low = v < st.min || Math.abs(v - st.min) < Math.abs(v - st.max);
+        const before = `${st.min},${st.max}`;
+        const move = (ev) => {
+          const x = at(ev);
+          if (low) st.min = Math.min(x, st.max);
+          else st.max = Math.max(x, st.min);
+          place();
+        };
+        move(e);
+        track.setPointerCapture(e.pointerId);
+        track.onpointermove = move;
+        track.onpointerup = track.onpointercancel = () => {
+          track.onpointermove = track.onpointerup = track.onpointercancel = null;
+          if (`${st.min},${st.max}` !== before) load(false);
+        };
+      });
       range.append(r1, track);
       wrap.append(range);
     }
-    const list = el("div", "qz-tuf-list");
-    for (const item of packs ? PACKS : LEVELS) {
-      const row = el("div", "qz-tuf-row");
-      const bg = el("i", "bg");
-      bg.style.background = `linear-gradient(90deg, ${packs ? item[2] : item[5]})`;
-      const text = el("div", "txt");
-      if (packs) {
-        text.append(el("b", null, item[0]), el("small", null, item[1]));
-      } else {
-        const meta = el("div", "meta");
-        meta.append(el("span", null, `#${item[0]}`), el("span", "diff", item[1]));
-        if (item[4]) meta.append(el("span", "ok", "Up to date"));
-        text.append(meta, el("b", null, item[2]), el("small", null, item[3]));
-        const acts = el("div", "acts");
-        if (item[4]) {
-          const del = btn("qz-tuf-del qz-ring");
-          del.setAttribute("aria-label", "Delete level");
-          del.append(mask("i-trash.png"));
-          del.addEventListener("click", () => toast("Deletes the downloaded level in game."));
-          acts.append(del);
-        }
-        acts.append(buttonRow({ label: item[4] ? "Load" : "Download", toast: item[4] ? "Opens the level in the editor in game." : "Downloads the level from TUF in game." }));
-        row.append(acts);
-      }
-      row.prepend(bg, text);
-      list.append(row);
-    }
-    wrap.append(list);
+    wrap.append(note, list, foot);
+    load(false);
     return wrap;
   }
 
