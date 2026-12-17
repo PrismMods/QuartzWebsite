@@ -197,7 +197,7 @@
   const TR_ATTRS = ["data-tip", "aria-label", "placeholder"];
   const shownText = new WeakMap();
   const shownAttr = new WeakMap();
-  const frozen = (n) => !!n?.closest?.(".qz-ke, .qz-kvchip, .qz-prow > span");
+  const frozen = (n) => !!n?.closest?.(".qz-ke, .qz-kvchip, .qz-prow > span, .qz-cr, .qz-cr-word");
   function trNode(n) {
     if (n.nodeType === 3) {
       if (!n.data.trim() || frozen(n.parentElement)) return;
@@ -230,11 +230,13 @@
     }
   }).observe(panel, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
   const langName = ([code, native]) => `${native} (${code})`;
+  const langHooks = [];
   function setLang(code) {
     if (!LANG.langs.some(([c]) => c === code)) return;
     lang = code;
     panel.lang = code;
     localize(panel);
+    langHooks.forEach((f) => f());
   }
   setLang(new URLSearchParams(location.search).get("qzlang"));
 
@@ -933,14 +935,975 @@
     return wrap;
   }
 
+  /* Credits: Quartz/UI/Credits. CreditsStage builds seven sections, each one view high, paged one at a
+     time by CreditsPager. A section plays its entrance once per page load, the first time it is turned
+     to. Its pose is a pure function of its own time, so reduced motion just jumps to the end.
+     Units are the mod's, with y going down. */
+  const CR_TEAM = "koren — Lead Developer\nsbrothers7 — Framework Developer\nkkitut — UI/UX Developer\nsquare3ang — Overlay Developer";
+  const CR_PORTS = "Overlayer — UI foundation (modlist.org)\nO5Kit, Overlayer (modlist.org) — controls, scrolling\nDM Note (lee-sihun) — Key Viewer editor icons\nDecoPreview (rdzip) — Decoration Preview, GPLv3\nFlipAndRotateTiles (tjwogud) — Flip & Rotate Tiles\nAdofaiTweaks — editor tile-angle readout\nHzHitSoundRenderer — Render All Hit Sounds\nJipperKeyViewer — 108-key layout preset\nIridium (Xbodwf) — Tile Arc, Optimizer, LGPLv3";
+  const crSeen = new Set();
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const part = (t, start, length) => clamp01((t - start) / length);
+  const EXPO_REST = 1 / 1024;
+  const outExpo = (u) => (1 - 2 ** (-10 * u)) / (1 - EXPO_REST);
+  const inExpo = (u) => (2 ** (10 * u - 10) - EXPO_REST) / (1 - EXPO_REST);
+  const inOutExpo = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? 2 ** (20 * u - 10) / 2 : 1 - 2 ** (10 - 20 * u) / 2);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const toward = (v, to, step) => (Math.abs(to - v) <= step ? to : v + Math.sign(to - v) * step);
+  const follow = (rate, dt) => 1 - Math.exp(-rate * dt);
+  const crK = (w, h) => Math.min(1.4, Math.max(0.35, Math.min(w / 1400, h / 780)));
+  const lines = (text) => tr(text).split("\n").filter(Boolean);
+  const pair = (line) => {
+    const i = line.indexOf(" — ");
+    return i < 0 ? [line.trim(), ""] : [line.slice(0, i).trim(), line.slice(i + 3).trim()];
+  };
+  /* Unity's Place: a box centered on (cx, cy) from the parent's top-left corner. */
+  const place = (n, cx, cy, w, h) => {
+    const s = n.style;
+    s.left = `${cx - w / 2}px`;
+    s.top = `${cy - h / 2}px`;
+    s.width = `${w}px`;
+    s.height = `${h}px`;
+  };
+  const move = (n, x, y, scale = 1, turn = 0) => {
+    n.style.transform = `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${scale})`;
+  };
+  const crEl = (parent, tag, cls, text) => {
+    const n = el(tag, cls, text);
+    parent.append(n);
+    return n;
+  };
+  const crText = (parent, value, cls = "") => crEl(parent, "div", `qz-cr-t ${cls}`, value);
+
+  /* Text widths per unit of font size, as TMP's GetPreferredValues gives them in game. */
+  let ruler = null;
+  const widths = new Map();
+  function measure(text, cls = "") {
+    const key = `${lang}|${cls}|${text}`;
+    if (!widths.has(key)) {
+      ruler.className = `qz-cr-ruler ${cls}`;
+      ruler.textContent = text;
+      widths.set(key, ruler.offsetWidth / 1000);
+    }
+    return widths.get(key);
+  }
+  const fitSize = (text, max, width, cls) => {
+    const wide = measure(text, cls) * max;
+    return wide > width && wide > 1 ? (max * width) / wide : max;
+  };
+
+  /* CreditsLetters: one element per letter, fitted into a box; slots are centers relative to the word's. */
+  function crLetters(parent, value, cls = "") {
+    const chars = [...value];
+    const L = { items: chars.map((c) => crEl(parent, "span", `qz-cr-l ${cls}`, c)), slots: [], total: 0, size: 0 };
+    L.arrange = (max, maxWidth, tracking) => {
+      const wide = chars.map((c) => (/\s/.test(c) ? 0.3 : measure(c, cls)));
+      const unit = wide.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+      const size = unit * max > maxWidth ? maxWidth / unit : max;
+      L.total = unit * size;
+      let x = -L.total / 2;
+      L.slots = wide.map((w, i) => {
+        const slot = x + (w * size) / 2;
+        x += w * size + size * tracking;
+        const n = L.items[i];
+        n.style.fontSize = `${size}px`;
+        place(n, 0, 0, w * size + size, size * 1.4);
+        return slot;
+      });
+      L.size = size;
+      return size;
+    };
+    return L;
+  }
+
+  /* CreditsClouds: overlapping glows that wander very slowly. */
+  function crClouds(parent, count, strength) {
+    const puffs = Array.from({ length: count }, (_, i) => crEl(parent, "i", `qz-cr-cloud c${i % 3}`));
+    let w = 0;
+    let h = 0;
+    return {
+      arrange(aw, ah) {
+        w = aw;
+        h = ah;
+      },
+      idle(shown, now) {
+        puffs.forEach((p, i) => {
+          const a = (i * 0.618) % 1;
+          const b = (i * 0.382 + 0.21) % 1;
+          const x = 0.12 + a * 0.76 + Math.sin(now * 0.047 + i * 2.1) * 0.1;
+          const y = 0.15 + b * 0.7 + Math.cos(now * 0.039 + i * 1.7) * 0.12;
+          const wide = h * (0.75 + 0.6 * ((i * 0.47) % 1));
+          place(p, w * x, h * y, wide * (1.15 + 0.45 * b), wide);
+          p.style.opacity = strength * (0.75 + Math.sin(now * 0.13 + i * 1.3) * 0.25) * shown;
+        });
+      }
+    };
+  }
+
+  /* CreditsField: small quartz shards floating about, each slowly turning. */
+  function crField(parent) {
+    const cv = crEl(parent, "canvas", "qz-cr-field");
+    const ctx = cv.getContext("2d");
+    let seed = 7;
+    const next = (a, b) => mix(a, b, ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646);
+    const shards = Array.from({ length: 46 }, () => {
+      const angle = next(0, Math.PI * 2);
+      const speed = next(0.004, 0.016);
+      return { hx: next(0, 1), hy: next(0, 1), dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed, size: next(3, 9), turn: next(-22, 22), phase: next(0, 60) };
+    });
+    const frac = (v) => v - Math.floor(v);
+    return {
+      arrange(w, h) {
+        cv.width = Math.round(w);
+        cv.height = Math.round(h);
+      },
+      step(now) {
+        const { width: w, height: h } = cv;
+        const css = getComputedStyle(panel);
+        const colors = [css.getPropertyValue("--qz-bright"), css.getPropertyValue("--qz-logo")];
+        ctx.clearRect(0, 0, w, h);
+        for (const s of shards) {
+          const age = now + s.phase;
+          const u = frac(s.hx + s.dx * now + Math.sin(age * 0.31) * 0.012);
+          const v = frac(s.hy + s.dy * now + Math.cos(age * 0.27) * 0.018);
+          const alpha = clamp01(Math.min(u, 1 - u, v, 1 - v) * 14) * (0.34 + Math.sin(age * 0.8) * 0.2);
+          if (alpha <= 0) continue;
+          const turn = ((age * s.turn + s.phase * 6) * Math.PI) / 180;
+          /* Built y-up like the mesh, flipped when drawn. */
+          const at = [u * w, v * h];
+          const up = [-Math.sin(turn), Math.cos(turn)];
+          const side = [up[1], -up[0]];
+          const pt = (k, m, r) => [at[0] + up[0] * k + side[0] * m + up[0] * r, h - (at[1] + up[1] * k + side[1] * m + up[1] * r)];
+          const tip = pt(s.size, 0, 0);
+          const tail = pt(-s.size, 0, 0);
+          ctx.globalAlpha = alpha;
+          [1, -1].forEach((dir, n) => {
+            const edge = pt(0, dir * s.size * 0.42, s.size * 0.25);
+            ctx.fillStyle = colors[n];
+            ctx.beginPath();
+            ctx.moveTo(...tip);
+            ctx.lineTo(...edge);
+            ctx.lineTo(...tail);
+            ctx.fill();
+          });
+        }
+        ctx.globalAlpha = 1;
+      }
+    };
+  }
+
+  /* CreditsHeading: a headline rising out of its own baseline, with a rule drawn under it. */
+  function crHeading(parent, title, number) {
+    const clip = crEl(parent, "div", "qz-cr-hclip");
+    const label = crText(clip, title, "qz-cr-full");
+    const index = crText(clip, number, "qz-cr-full r qz-cr-active");
+    const rule = crEl(parent, "i", "qz-cr-rule");
+    let size = 0;
+    return {
+      arrange(x, y, width, max) {
+        size = fitSize(title, max, width * 0.8);
+        label.style.fontSize = `${size}px`;
+        index.style.fontSize = `${size * 0.28}px`;
+        Object.assign(clip.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${size * 1.35}px` });
+        Object.assign(rule.style, { left: `${x}px`, top: `${y + size * 1.35 + 9}px`, width: `${width}px`, height: "2px" });
+        return y + size * 1.35 + 10;
+      },
+      pose(t) {
+        const rise = outExpo(part(t, 0, 0.9));
+        const shift = (1 - rise) * size * 1.5;
+        move(label, 0, shift);
+        move(index, 0, shift * 0.6);
+        index.style.opacity = rise;
+        rule.style.transform = `scaleX(${outExpo(part(t, 0.1, 1.1))})`;
+      }
+    };
+  }
+
+  /* CreditsPattern: a grid of one shape sliding one way, behind a team member's tile. */
+  const CELL = 46.4;
+  const svgTile = (shape) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${CELL}' height='${CELL}'>${shape}</svg>`)}")`;
+  const PATTERNS = {
+    sbrothers7: [svgTile("<circle cx='23.2' cy='23.2' r='7.8' fill='white'/>"), -13, -7.5],
+    kkitut: [svgTile("<polygon points='23.2,17.6 29.6,29 16.8,29' fill='white' stroke='white' stroke-width='1.6' stroke-linejoin='round'/>"), 13, 7.5],
+    square3ang: [svgTile("<rect x='18.1' y='18.1' width='10.2' height='10.2' fill='white'/>"), -7.5, -13]
+  };
+
+  /* CreditsTile: a card that fills with the accent under the pointer. */
+  function crTile(parent, title, caption, number) {
+    const body = crEl(parent, "div", "qz-cr-tile");
+    const flood = crEl(body, "i", "qz-cr-flood");
+    const pat = PATTERNS[title.toLowerCase()];
+    const pattern = pat && crEl(body, "i", "qz-cr-pattern");
+    if (pattern) pattern.style.backgroundImage = pat[0];
+    const index = crText(body, number, "top");
+    const name = crText(body, title, "bot");
+    const detail = crText(body, caption, "bot qz-cr-ell");
+    let at = [0, 0];
+    let high = 0;
+    let hover = 0;
+    let hovered = false;
+    body.addEventListener("pointerenter", () => (hovered = true));
+    body.addEventListener("pointerleave", () => (hovered = false));
+    return {
+      arrange(x, y, w, h, nameSize, detailSize) {
+        at = [x + w / 2, y + h / 2];
+        high = h;
+        place(body, at[0], at[1], w, h);
+        const pad = Math.min(28, h * 0.16);
+        const inner = w - pad * 2;
+        index.hidden = h < 100;
+        const nSize = fitSize(title, Math.min(nameSize, h * 0.3), inner);
+        const dSize = Math.max(fitSize(caption, detailSize, inner), Math.min(13, detailSize));
+        name.style.fontSize = `${nSize}px`;
+        detail.style.fontSize = `${dSize}px`;
+        index.style.fontSize = `${Math.max(13, detailSize * 0.9)}px`;
+        const detailHigh = dSize * 1.3;
+        const nameHigh = nSize * 1.2;
+        place(index, w / 2, pad + 10, inner, 20);
+        place(name, w / 2, h - pad - detailHigh - nameHigh / 2, inner, nameHigh);
+        place(detail, w / 2, h - pad - detailHigh / 2, inner, detailHigh);
+        detail.style.lineHeight = `${detailHigh}px`;
+      },
+      /* Comes to rest from in front of and below the page; u is eased already. */
+      pose(u, alpha, side) {
+        const scale = 1 / mix(0.42, 1, u);
+        move(body, side * 90 * (1 - u), 260 * (1 - u) * scale, scale, side * 9 * (1 - u));
+        body.style.opacity = alpha;
+      },
+      idle(now, dt) {
+        hover = mix(hover, hovered ? 1 : 0, follow(9, dt));
+        if (pattern) {
+          pattern.style.opacity = mix(0.07, 0.16, hover);
+          pattern.style.backgroundPosition = `${(((pat[1] * now) % CELL) + CELL) % CELL}px ${(((-pat[2] * now) % CELL) + CELL) % CELL}px`;
+        }
+        flood.style.height = `${high * hover}px`;
+        index.style.color = `color-mix(in srgb, var(--qz-active), #fff ${hover * 100}%)`;
+        detail.style.opacity = mix(0.5, 0.95, hover);
+      }
+    };
+  }
+
+  /* CreditsClosing: letters flying in out of the foreground, then a slow color wave. */
+  function closingPose(L, cx, cy, t, start, step) {
+    L.items.forEach((n, i) => {
+      const u = part(t, start + i * step, 1);
+      const scale = 1 / mix(0.16, 1, outExpo(u));
+      const climb = 1 - outExpo(u);
+      move(n, cx + L.slots[i] * mix(1, 1.5, climb), cy + climb * 70 * scale, scale);
+      n.style.opacity = outExpo(part(u, 0, 0.6));
+    });
+  }
+  function closingWave(L, now) {
+    L.items.forEach((n, i) => {
+      n.style.color = `color-mix(in srgb, #fff, var(--qz-bright) ${(Math.sin(now * 2 - i * 0.5) * 0.5 + 0.5) * 100}%)`;
+    });
+  }
+
+  function crSection(root, name, open) {
+    const S = { root: crEl(root, "div", `qz-cr-sec ${name}${open ? " open" : ""}`), time: -1, top: 0, fitted: "", w: 0, h: 0, length: 1 };
+    return S;
+  }
+
+  /* CreditsHero: the window's own logo and title leave the title bar and land here. */
+  function crHero(track, ctx) {
+    const S = crSection(track, "hero");
+    const LEAD = 0.15;
+    const WORD = LEAD + 0.25;
+    const FLIGHT = 1.5;
+    const LETTER_DELAY = 0.07;
+    S.length = WORD + 2.8;
+    const clouds = crClouds(S.root, 8, 0.17);
+    const field = crField(S.root);
+    const wordRoot = crEl(S.root, "div", "qz-cr-word");
+    const word = crLetters(wordRoot, "QUARTZ", "qz-cr-gm");
+    const logoEl = logo();
+    wordRoot.append(logoEl);
+    const parts = [...logoEl.children];
+    const slides = parts.map(() => [0, 0]);
+    const tagline = crText(S.root, tr("by koren, sbrothers7, and more."));
+    const version = crText(S.root, `v${VERSION}`, "r");
+    const arrow = mask("i-chevrondown.png", "qz-cr-arrow");
+    S.root.append(arrow);
+    let logoSize = 0;
+    let logoAt = [0, 0];
+    let wordAt = [0, 0];
+    let flying = false;
+    let posed = 0;
+    let parallax = [0, 0];
+    const landed = WORD + FLIGHT + LETTER_DELAY * word.items.length;
+    /* The title bar's own wordmark and logo, from this section's top-left corner. */
+    const origin = () => [pages.offsetLeft, pages.offsetTop + S.top - ctx.pos()];
+    const titleLetter = (i) => {
+      const text = wordmark.textContent;
+      if (i >= text.length) return null;
+      const before = measure(text.slice(0, i), "qz-cr-mark") * 26;
+      const after = measure(text.slice(0, i + 1), "qz-cr-mark") * 26;
+      const [ox, oy] = origin();
+      return [wordmark.offsetLeft + (before + after) / 2 - ox, 28 - oy];
+    };
+    function lift(up) {
+      flying = up;
+      if (up) panel.append(wordRoot);
+      else {
+        tagline.before(wordRoot);
+        Object.assign(wordRoot.style, { left: "", top: "", width: "", height: "" });
+      }
+    }
+    S.arrange = (w, h) => {
+      const k = crK(w, h);
+      clouds.arrange(w, h);
+      field.arrange(w, h);
+      logoSize = Math.min(h * 0.42, w * 0.3);
+      logoAt = [w * 0.5, h * 0.36];
+      word.arrange(h * 0.288, w * 0.688, 0.02);
+      wordAt = [w * 0.5, h * 0.745];
+      place(logoEl, logoAt[0], logoAt[1], logoSize, logoSize);
+      const size = `${Math.max(15, 19 * k)}px`;
+      tagline.style.fontSize = version.style.fontSize = size;
+      place(tagline, 40 + w * 0.22, h - 36, w * 0.44, 30);
+      place(version, w - 40 - w * 0.22, h - 36, w * 0.44, 30);
+    };
+    S.pose = (t) => {
+      posed = t;
+      const fly = t > LEAD && t < landed;
+      if (fly !== flying) lift(fly);
+      if (t > LEAD) ctx.take(fly);
+      wordRoot.style.opacity = t > LEAD ? 1 : 0;
+      if (flying) {
+        const [ox, oy] = origin();
+        Object.assign(wordRoot.style, { left: `${ox}px`, top: `${oy}px`, width: `${S.w}px`, height: `${S.h}px` });
+      }
+      word.items.forEach((n, i) => {
+        const slot = [wordAt[0] + word.slots[i], wordAt[1]];
+        if (!flying) return move(n, slot[0], slot[1]);
+        /* Across and down on different clocks, so each letter swings out in a curve. */
+        const start = WORD + i * LETTER_DELAY;
+        const across = inOutExpo(part(t, start, FLIGHT));
+        const down = inOutExpo(part(t, start, FLIGHT * 0.82));
+        const from = titleLetter(i) || slot;
+        const small = from === slot ? 1 : 26 / word.size;
+        move(n, mix(from[0], slot[0], across), mix(from[1], slot[1], down), mix(small, 1, across));
+      });
+      /* The logo's parts leave one after another, so the crystal trails the tile it lands on. */
+      const [ox, oy] = origin();
+      const from = [37 - ox - logoAt[0], 30 - oy - logoAt[1]];
+      const small = 46 / logoSize;
+      parts.forEach((p, i) => {
+        const start = LEAD + i * 0.06;
+        const across = inOutExpo(part(t, start, FLIGHT));
+        const down = inOutExpo(part(t, start, FLIGHT * 0.82));
+        slides[i] = [from[0] * (1 - across), from[1] * (1 - down)];
+        move(p, slides[i][0], slides[i][1], mix(small, 1, across));
+        p.dataset.scale = mix(small, 1, across);
+      });
+      const captions = outExpo(part(t, WORD + 1, 0.8));
+      for (const n of [tagline, version]) {
+        move(n, 0, (1 - captions) * 26);
+        n.style.opacity = captions * 0.55;
+      }
+    };
+    S.idle = (now, dt) => {
+      if (S.time >= 0 && posed < landed) ctx.hold();
+      if (posed > LEAD) ctx.take(flying);
+      field.step(now);
+      clouds.idle(1, now);
+      const shown = outExpo(part(posed, WORD + 1.3, 0.6));
+      arrow.style.opacity = shown * (0.4 + Math.sin(now * 3) * 0.2);
+      place(arrow, S.w / 2, S.h - 36 - Math.sin(now * 3) * 5, 26, 26);
+      /* The crystal sits above the tile: its layers lean with the pointer. */
+      const landedIn = outExpo(part(posed, LEAD + 1.5, 0.8));
+      let want = [0, 0];
+      const p = ctx.pointer();
+      if (p) {
+        want = [(p[0] - logoAt[0]) / Math.max(1, S.w / 2), (p[1] + ctx.pos() - S.top - logoAt[1]) / Math.max(1, S.w / 2)];
+        const len = Math.hypot(...want);
+        if (len > 1) want = want.map((v) => v / len);
+      }
+      parallax = parallax.map((v, i) => mix(v, want[i] * landedIn, follow(7, dt)));
+      parts.forEach((n, i) => {
+        const depth = i < 2 ? 0.15 * i : 1;
+        move(n, slides[i][0] + parallax[0] * 14 * depth, slides[i][1] + parallax[1] * 14 * depth, Number(n.dataset.scale) || 1);
+      });
+    };
+    S.leaving = () => {
+      if (!flying) return;
+      S.time = S.length;
+      S.pose(S.length);
+    };
+    S.dispose = () => wordRoot.remove();
+    return S;
+  }
+
+  /* CreditsLead: the lead developer's own page; a dark accent from edge to edge, the crystal alone in the middle. */
+  const CRYSTAL = [
+    [[0.377, 0.187], [0.538, 0.08], [0.375, 0.915], [0.29, 0.838]],
+    [[0.55, 0.083], [0.711, 0.33], [0.548, 0.9], [0.386, 0.92]]
+  ];
+  const wipe = (n, cut) => {
+    const m = cut <= -1 ? "linear-gradient(transparent, transparent)" : cut >= 2 ? "" : `linear-gradient(to bottom right, #000 ${(cut - 0.012) * 100}%, transparent ${cut * 100}%)`;
+    n.style.webkitMaskImage = n.style.maskImage = m;
+  };
+  function crLead(track, ctx) {
+    const S = crSection(track, "lead");
+    S.length = 3;
+    const ROWS = 6;
+    const UNIT = "Founded by koren   ";
+    const [person, job] = pair(lines(CR_TEAM)[0] || "");
+    const back = crEl(S.root, "i", "qz-cr-full qz-cr-leadback");
+    const scenery = crEl(S.root, "div", "qz-cr-full");
+    const clouds = crClouds(scenery, 6, 0.13);
+    const rowsRoot = crEl(scenery, "div", "qz-cr-rows");
+    const rows = Array.from({ length: ROWS }, (_, i) => {
+      const n = crText(rowsRoot, UNIT, "qz-cr-row");
+      n.style.opacity = i % 2 === 0 ? 0.035 : 0.018;
+      return n;
+    });
+    const crystal = crEl(S.root, "div", "qz-cr-crystal");
+    const halves = CRYSTAL.map((pts, i) => {
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+      const half = crEl(crystal, "div", "qz-cr-half");
+      Object.assign(half.style, { left: `${box[0] * 100}%`, top: `${box[1] * 100}%`, width: `${box[2] * 100}%`, height: `${box[3] * 100}%` });
+      half.innerHTML = `<svg viewBox="${box.join(" ")}" preserveAspectRatio="none"><polygon points="${pts.map((p) => p.join(",")).join(" ")}" fill="#fff" fill-opacity="${i === 0 ? 0.08 : 0.17}"/></svg>`;
+      return half;
+    });
+    const field = crField(S.root);
+    const name = crLetters(S.root, person);
+    const lifts = name.items.map(() => 0);
+    const role = crText(S.root, job);
+    const index = crText(S.root, "01", "r");
+    const rule = crEl(S.root, "i", "qz-cr-rule qz-cr-leadrule");
+    let rowStep = 60;
+    let nameAt = [0, 0];
+    let lean = [0, 0];
+    let posed = 0;
+    S.arrange = (w, h) => {
+      const k = crK(w, h);
+      const pad = 40;
+      clouds.arrange(w, h);
+      field.arrange(w, h);
+      place(crystal, w / 2, h / 2, h * 0.98, h * 0.98);
+      const high = h * 0.27;
+      place(rowsRoot, w / 2, h / 2, w * 1.4, high * ROWS);
+      rowStep = Math.max(60, measure(UNIT + UNIT) * high * 0.95 - measure(UNIT) * high * 0.95);
+      const copies = Math.min(40, Math.ceil((w * 1.4) / rowStep) + 2);
+      rows.forEach((n, i) => {
+        n.textContent = UNIT.repeat(copies);
+        n.style.fontSize = `${high * 0.95}px`;
+        Object.assign(n.style, { left: "0px", top: `${high * i}px`, width: `${rowStep * copies}px`, height: `${high}px` });
+      });
+      const small = Math.max(16, 30 * k);
+      role.style.fontSize = index.style.fontSize = `${small}px`;
+      const size = name.arrange(Math.max(22, 46 * k), w * 0.6, -0.02);
+      const foot = h - Math.max(30, 48 * k);
+      const over = foot - small * 0.75 - size * 0.62;
+      nameAt = [pad + name.total / 2, over];
+      Object.assign(rule.style, { left: `${pad}px`, top: `${over - size * 0.85 - 0.75}px`, width: `${w - pad * 2}px`, height: "1.5px" });
+      place(role, pad + w * 0.3, foot, w * 0.6, small * 1.4);
+      place(index, w - pad - w * 0.1, foot, w * 0.2, small * 1.4);
+    };
+    function placeName() {
+      name.items.forEach((n, i) => {
+        const u = outExpo(part(posed, 0.5 + i * 0.1, 1.15));
+        const far = (220 + 70 * i) * (1 - u);
+        move(n, nameAt[0] + name.slots[i] - far, nameAt[1] - far - lifts[i] * name.size * 0.12, 1 + lifts[i] * 0.06);
+        n.style.opacity = u;
+      });
+    }
+    S.pose = (t) => {
+      posed = t;
+      const sweep = outExpo(part(t, 0, 1.3));
+      wipe(back, t <= 0 ? -1 : sweep >= 1 ? 2 : sweep * 1.02);
+      scenery.style.opacity = outExpo(part(t, 0.35, 1.6));
+      halves.forEach((n, i) => {
+        const start = 0.3 + i * 0.17;
+        const u = outExpo(part(t, start, 1.2));
+        wipe(n, t <= start ? -1 : u >= 1 ? 2 : u * 1.02);
+        /* The halves come along the crystal's own axis, from opposite ends. */
+        const d = (i === 0 ? 1 : -1) * S.h * 0.7 * (1 - u);
+        move(n, 0.2 * d, -d);
+      });
+      rule.style.transform = `scaleX(${outExpo(part(t, 1, 1.2))})`;
+      const foot = outExpo(part(t, 1.15, 1.1));
+      const shift = (1 - foot) * -120;
+      move(role, shift, 0);
+      move(index, -shift, 0);
+      role.style.opacity = index.style.opacity = foot * 0.6;
+      placeName();
+    };
+    S.idle = (now, dt) => {
+      clouds.idle(1, now);
+      field.step(now);
+      rows.forEach((n, i) => {
+        const run = (((now * (i % 2 === 0 ? 22 : -16) + rowStep * 0.37 * i) % rowStep) + rowStep) % rowStep;
+        move(n, run - rowStep, 0);
+      });
+      const p = ctx.pointer();
+      const at = p && [p[0], p[1] + ctx.pos() - S.top];
+      const inside = !!at && at[0] >= 0 && at[0] <= S.w && at[1] >= 0 && at[1] <= S.h;
+      const want = inside ? [at[0] / S.w - 0.5, at[1] / S.h - 0.5] : [0, 0];
+      lean = lean.map((v, i) => mix(v, want[i], follow(5, dt)));
+      move(crystal, lean[0] * 70, lean[1] * 70, 1, lean[0] * 8 - Math.sin(now * 0.35) * 2.5);
+      move(rowsRoot, -lean[0] * 40, -lean[1] * 40, 1, 11);
+      /* Letters rise toward the pointer. */
+      name.items.forEach((_, i) => {
+        const near = inside ? clamp01(1 - Math.hypot(at[0] - nameAt[0] - name.slots[i], at[1] - nameAt[1]) / (name.size * 1.4)) : 0;
+        lifts[i] = mix(lifts[i], near, follow(8, dt));
+      });
+      placeName();
+    };
+    return S;
+  }
+
+  /* CreditsTeam: everyone after the lead, side by side. CreditsWorks: everything the mod was built on. */
+  function crCards(track, key, title, number, people) {
+    const S = crSection(track, key);
+    const heading = crHeading(S.root, title, number);
+    const team = key === "team";
+    const all = lines(people);
+    const tiles = (team ? all.slice(1) : all).map((line, i) => crTile(S.root, ...pair(line), String(i + 1).padStart(2, "0")));
+    let columns = 3;
+    S.length = team ? 1.8 + tiles.length * 0.12 : 1.5 + tiles.length * 0.08;
+    S.arrange = (w, h) => {
+      const k = crK(w, h);
+      const pad = 40;
+      const inner = w - pad * 2;
+      if (team) {
+        const y = heading.arrange(pad, 56 * k, inner, 92 * k) + 30 * k;
+        const wide = (inner - 14 * (tiles.length - 1)) / Math.max(1, tiles.length);
+        tiles.forEach((tile, i) => tile.arrange(pad + (wide + 14) * i, y, wide, h - y - 48 * k, 64 * k, Math.max(15, 20 * k)));
+        return;
+      }
+      const y = heading.arrange(pad, 50 * k, inner, 76 * k) + 26 * k;
+      columns = tiles.length > 6 || w >= 1000 ? 3 : 2;
+      const rowCount = Math.max(1, Math.ceil(tiles.length / columns));
+      const wide = (inner - 12 * (columns - 1)) / columns;
+      const high = (h - y - 44 * k - 12 * (rowCount - 1)) / rowCount;
+      tiles.forEach((tile, i) =>
+        tile.arrange(pad + (wide + 12) * (i % columns), y + (high + 12) * Math.floor(i / columns), wide, high, Math.max(18, 30 * k), Math.max(13, 17 * k))
+      );
+    };
+    S.pose = (t) => {
+      heading.pose(t);
+      tiles.forEach((tile, i) => {
+        if (team) {
+          const start = 0.15 + i * 0.13;
+          return tile.pose(outExpo(part(t, start, 1.3)), outExpo(part(t, start, 0.6)), i - (tiles.length - 1) / 2);
+        }
+        const col = i % columns;
+        const start = 0.15 + (col + Math.floor(i / columns)) * 0.11;
+        tile.pose(outExpo(part(t, start, 1.15)), outExpo(part(t, start, 0.6)), col - (columns - 1) / 2);
+      });
+    };
+    S.idle = (now, dt) => tiles.forEach((tile) => tile.idle(now, dt));
+    return S;
+  }
+
+  /* CreditsMarquee: slanted bands running against each other; what they are, and who. */
+  function crMarquee(track) {
+    const S = crSection(track, "marquee");
+    S.length = 2.1;
+    const SEP = "   /   ";
+    const names = lines("Refreshin\nJeulGemi\nYul").join(SEP) + SEP;
+    const title = tr("Mod Testers").toUpperCase() + SEP;
+    const clouds = crClouds(S.root, 5, 0.12);
+    const bands = Array.from({ length: 5 }, (_, i) => {
+      const way = i % 2 === 0 ? 1 : -1;
+      const who = i % 2 === 1;
+      const rect = crEl(S.root, "div", `qz-cr-band${who ? " who" : ""}`);
+      return { rect, text: crText(rect, who ? names : title, "qz-cr-bandtext"), unit: who ? names : title, speed: way * (who ? 74 : 40), from: way, y: 0, step: 40, run: 0 };
+    });
+    let entering = 1;
+    S.arrange = (w, h) => {
+      clouds.arrange(w, h);
+      let y = -h * 0.04;
+      bands.forEach((b, i) => {
+        const high = h * (i % 2 === 0 ? 0.17 : 0.25);
+        b.y = y + high / 2;
+        y += high + h * 0.018;
+        const size = high * 0.6;
+        b.step = Math.max(40, (measure(b.unit + b.unit) - measure(b.unit)) * size);
+        const copies = Math.min(60, Math.ceil((w * 1.25) / b.step) + 2);
+        b.text.textContent = b.unit.repeat(copies);
+        b.text.style.fontSize = `${size}px`;
+        Object.assign(b.text.style, { left: "0px", top: "0px", width: `${b.step * copies}px`, height: `${high}px` });
+        place(b.rect, w / 2, b.y, w * 1.25, high);
+      });
+    };
+    S.pose = (t) => {
+      entering = 1 - outExpo(part(t, 0, 1.6));
+      bands.forEach((b, i) => {
+        const off = 1 - outExpo(part(t, i * 0.12, 1.2));
+        move(b.rect, b.from * off * S.w * 1.5, 0, 1, 7);
+      });
+    };
+    S.idle = (now, dt) => {
+      clouds.idle(1, now);
+      for (const b of bands) {
+        b.run = (((b.run + b.speed * (1 + entering * 14) * (reduced.matches ? 0 : dt)) % b.step) + b.step) % b.step;
+        move(b.text, b.run - b.step, 0);
+      }
+    };
+    return S;
+  }
+
+  /* CreditsDonors: the donor's name, letter by letter out of the foreground. */
+  function crDonors(track) {
+    const S = crSection(track, "donors", true);
+    S.length = 1.8;
+    const glow = crEl(S.root, "div", "qz-cr-glow");
+    const clouds = crClouds(glow, 6, 0.15);
+    const body = crEl(S.root, "div", "qz-cr-full qz-cr-clip");
+    const caption = crText(body, tr("Special Donor").toUpperCase(), "c qz-cr-active");
+    const name = crLetters(body, tr("Refreshin"));
+    let nameAt = [0, 0];
+    let posed = 0;
+    S.arrange = (w, h) => {
+      const k = crK(w, h);
+      Object.assign(glow.style, { left: "0px", top: "0px", width: `${w}px`, height: `${h * 2}px` });
+      nameAt = [w / 2, h * 0.52];
+      const size = name.arrange(Math.min(210 * k, h * 0.3), w * 0.82, -0.02);
+      caption.style.fontSize = `${Math.max(15, 20 * k)}px`;
+      place(caption, w / 2, nameAt[1] - size * 0.72 - 14, w * 0.9, 34);
+      clouds.arrange(w, h);
+    };
+    S.pose = (t) => {
+      posed = t;
+      const head = outExpo(part(t, 0, 0.8));
+      caption.style.opacity = head;
+      caption.style.letterSpacing = `${mix(0.7, 0.18, head)}em`;
+      closingPose(name, nameAt[0], nameAt[1], t, 0.15, 0.07);
+    };
+    S.idle = (now) => {
+      clouds.idle(outExpo(part(posed, 0.4, 1.4)), now);
+      closingWave(name, now);
+    };
+    return S;
+  }
+
+  /* CreditsFinale: "and you!", then the thanks cut in along a diagonal, and the license. */
+  function crFinale(track) {
+    const S = crSection(track, "finale");
+    const THANKS = 1.1;
+    S.length = THANKS + 1.5;
+    const you = crLetters(S.root, tr("and you!"));
+    const cover = crEl(S.root, "div", "qz-cr-cover");
+    const thanksText = tr("Thank you for using Quartz.");
+    const thanks = crText(cover, thanksText, "c");
+    const license = crText(S.root, tr("Licensed under GPLv3"), "c");
+    let youAt = [0, 0];
+    let box = [0, 0];
+    let size = 0;
+    S.arrange = (w, h) => {
+      const k = crK(w, h);
+      youAt = [w / 2, h * 0.38];
+      you.arrange(Math.min(160 * k, h * 0.25), w * 0.82, -0.02);
+      size = fitSize(thanksText, 56 * k, w * 0.86);
+      thanks.style.fontSize = `${size}px`;
+      box = [measure(thanksText) * size + 20, size * 1.4];
+      place(cover, w / 2, h * 0.72, box[0], box[1]);
+      place(thanks, box[0] / 2, box[1] / 2, box[0], box[1]);
+      license.style.fontSize = "14px";
+      place(license, w / 2, h - 44, w * 0.9, 24);
+    };
+    S.pose = (t) => {
+      closingPose(you, youAt[0], youAt[1], t, 0.05, 0.06);
+      const end = outExpo(part(t, THANKS, 1.2));
+      /* CreditsDiagonal: the box's top-left corner, cut off by x + y = reach. */
+      const [w, h] = box;
+      const reach = t <= THANKS ? 0 : (w + h) * Math.min(1, end);
+      const r = Math.min(reach, w);
+      const d = Math.min(reach, h);
+      cover.style.clipPath = `polygon(0 0, ${r}px 0, ${r}px ${Math.min(reach - r, h)}px, ${Math.min(reach - d, w)}px ${d}px, 0 ${d}px)`;
+      const off = size * 1.6 * (1 - end);
+      move(thanks, -off, -off);
+      license.style.opacity = outExpo(part(t, THANKS + 0.55, 0.8)) * 0.28;
+    };
+    S.idle = (now) => closingWave(you, now);
+    return S;
+  }
+
+  /* Title bar and rail (CreditsTitle): the page takes the wordmark and logo for itself, and clears the rail
+     until the opening is over. Both come back on their own once nothing asks for them. */
+  const [topLogo, wordmark] = top.children;
+  const chrome = { taken: -10, cleared: -10, shown: 1, applied: 1, rail: 1, returning: false };
+  let crFrame = 0;
+  function setRail(alpha, inPlace, room) {
+    if (alpha >= 1 && inPlace >= 1) {
+      rail.style.opacity = rail.style.transform = pages.style.left = "";
+      rail.inert = false;
+      return;
+    }
+    rail.style.opacity = alpha;
+    rail.inert = alpha <= 0.5;
+    rail.style.transform = `translateX(${-(1 - inPlace) * 76}px)`;
+    pages.style.left = `${(panel.classList.contains("rail-show") ? 190 : 76) * room}px`;
+  }
+  function chromeTick(dt) {
+    const cleared = crFrame - chrome.cleared <= 1;
+    if (cleared || chrome.rail < 1) {
+      if (cleared) chrome.returning = false;
+      else if (chrome.rail <= 0) chrome.returning = true;
+      chrome.rail = toward(chrome.rail, cleared ? 0 : 1, dt / (cleared ? 0.3 : 1.1));
+      const e = outExpo(chrome.rail);
+      setRail(e, chrome.returning ? e : 1, e);
+    }
+    chrome.shown = toward(chrome.shown, crFrame - chrome.taken <= 1 ? 0 : 1, dt / 0.45);
+    if (chrome.shown === chrome.applied) return;
+    chrome.applied = chrome.shown;
+    topLogo.style.opacity = wordmark.style.opacity = chrome.shown >= 1 ? "" : outExpo(chrome.shown);
+  }
+
+  /* CreditsIntro: on the first showing the window falls away and flies back in. In game it comes back as
+     large as the screen; here it stays the demo's size. */
+  const INTRO_FALL = 0.75;
+  const INTRO_LANDED = INTRO_FALL + 0.14 + 2.2;
+  const INTRO_OPENS = INTRO_LANDED - 1.1;
+  const intro = { time: -1, swap: null, held: -10 };
+  const introBusy = () => intro.time >= 0;
+  const introPlaying = () => introBusy() && intro.time < INTRO_OPENS;
+  function introPose(x, y, turn, k) {
+    panel.style.transform = `scale(${scale()}) translate(${x}px, ${y}px) translate(${PW / 2}px, ${PH / 2}px) rotate(${turn}deg) scale(${k}) translate(${-PW / 2}px, ${-PH / 2}px)`;
+  }
+  function introSwap() {
+    const swap = intro.swap;
+    intro.swap = null;
+    swap?.();
+  }
+  function introFinish() {
+    introSwap();
+    intro.time = -1;
+    panel.style.transform = stage.style.overflow = "";
+    panel.inert = false;
+  }
+  function introTick(dt) {
+    if (!introBusy()) return;
+    intro.time += Math.min(dt, 1 / 30);
+    const t = intro.time;
+    if (t >= INTRO_LANDED && crFrame - intro.held > 1) return introFinish();
+    if (t < INTRO_FALL) {
+      const u = inExpo(t / INTRO_FALL);
+      return introPose(0, (PH / 2 + Math.hypot(PW, PH) / 2) * u, 15 * u, 1);
+    }
+    if (intro.swap) {
+      introSwap();
+      chrome.cleared = crFrame;
+      chrome.rail = 0;
+      setRail(0, 1, 0);
+    }
+    const across = inOutExpo(part(t, INTRO_FALL + 0.14, 2.2));
+    const down = inOutExpo(part(t, INTRO_FALL + 0.14, 2.2 * 0.82));
+    introPose(-PW * 0.42 * (1 - across), -PH * 0.4 * (1 - down), 10 * (1 - across), Math.max(0.001, across));
+  }
+  /* Called by go() before showing the credits; false when the page should just appear. */
+  function creditsIntro(swap) {
+    if (crSeen.has(0) || reduced.matches) return false;
+    intro.time = 0;
+    intro.swap = swap;
+    panel.inert = true;
+    stage.style.overflow = "hidden";
+    crWake();
+    return true;
+  }
+
+  /* One loop for the stage, the intro and the title bar; it stops once none of them is moving. */
+  let crStage = null;
+  let crRaf = 0;
+  let crLast = 0;
+  function crWake() {
+    if (!crRaf) crRaf = requestAnimationFrame(crLoop);
+  }
+  function crLoop(ts) {
+    crRaf = 0;
+    const dt = crLast ? Math.min(0.1, (ts - crLast) / 1000) : 1 / 60;
+    crLast = ts;
+    crFrame++;
+    const live = !!crStage && current?.page.contains(crStage.root) && !current.page.classList.contains("leave");
+    crStage?.tick(dt, ts / 1000, live);
+    introTick(dt);
+    chromeTick(dt);
+    if (live || introBusy() || chrome.shown < 1 || chrome.rail < 1) crWake();
+    else crLast = 0;
+  }
+
   function creditsPage() {
-    const box = el("div", "qz-credits");
-    box.append(el("div", "qz-h1", "Credits"), el("div", "qz-muted", "In game, Credits closes the menu and rolls the credits over the title screen."));
-    for (const [h, list] of [
-      ["Developers", "sbrothers7 · kkitut · square3ang"],
-      ["Ported work", "Decoration Preview from DecoPreview by rdzip · Settings window controls and scrolling from O5Kit and Overlayer · Tile Arc and three Optimizer patches from Iridium by Xbodwf"]
-    ]) box.append(el("b", null, h), el("span", null, list));
-    return box;
+    const root = el("div", "qz-cr");
+    const track = crEl(root, "div", "qz-cr-track");
+    const dots = crEl(root, "div", "qz-cr-dots");
+    ruler = crEl(root, "span", "qz-cr-ruler");
+    let pointer = null;
+    let secs = [];
+    let lastSize = "";
+    const pg = { page: 0, weight: 0, leaning: 0, lastPush: -9, from: 0, turn: 1, locked: 0, dragging: false, dragFrom: 0, dragY: 0, pos: 0, ready: false, shown: 0, wheel: 0, h: 1 };
+    const ctx = {
+      pos: () => pg.pos,
+      pointer: () => pointer,
+      take: (atOnce) => {
+        chrome.taken = crFrame;
+        if (atOnce) chrome.shown = 0;
+      },
+      hold: () => (intro.held = crFrame)
+    };
+    const marks = [];
+    function build() {
+      for (const s of secs) s.dispose?.();
+      track.replaceChildren();
+      dots.replaceChildren();
+      marks.length = 0;
+      secs = [
+        crHero(track, ctx),
+        crLead(track, ctx),
+        crCards(track, "team", tr("Team PrismMods"), "02", CR_TEAM),
+        crMarquee(track),
+        crCards(track, "works", tr("Ported & referenced work"), "03", CR_PORTS),
+        crDonors(track),
+        crFinale(track)
+      ];
+      secs.forEach((_, i) => {
+        const b = crEl(dots, "button", "qz-cr-dot");
+        b.type = "button";
+        b.setAttribute("aria-label", String(i + 1));
+        b.addEventListener("click", () => turnTo(i, performance.now() / 1000));
+        marks.push({ mark: crEl(b, "i"), w: 4, h: 8, a: 0.3 });
+      });
+      lastSize = "";
+    }
+    function turnTo(to, t) {
+      to = Math.min(secs.length - 1, Math.max(0, to));
+      pg.weight = 0;
+      if (to === pg.page) return;
+      pg.from = pg.pos / Math.max(1, pg.h);
+      pg.page = to;
+      pg.turn = reduced.matches ? 1 : 0;
+      pg.leaning = 0;
+      pg.locked = t + 0.5;
+    }
+    /* CreditsPager: scrolling leans on the page; enough weight tips it over to the next, less lets it fall back. */
+    function pagerTick(dt, t, h) {
+      pg.h = h;
+      pg.shown = toward(pg.shown, pg.ready ? 1 : 0, reduced.matches ? 1 : dt / 0.8);
+      dots.style.opacity = outExpo(pg.shown);
+      dots.classList.toggle("ready", pg.ready);
+      if (pg.ready) {
+        if (t < pg.locked) pg.dragFrom = pg.dragY;
+        else if (pg.dragging) pg.weight = (pg.dragFrom - pg.dragY) / scale() / (h * 0.22);
+        else if (Math.abs(pg.wheel) > 0.0001) {
+          /* Turning back drops what was built up the other way. */
+          if (pg.weight * pg.wheel > 0) pg.weight = 0;
+          pg.weight -= pg.wheel * 0.4;
+          pg.lastPush = t;
+        }
+      }
+      pg.wheel = 0;
+      const end = (pg.weight < 0 && pg.page === 0) || (pg.weight > 0 && pg.page === secs.length - 1);
+      if (Math.abs(pg.weight) >= 1) {
+        if (end) pg.weight = Math.sign(pg.weight);
+        else turnTo(pg.page + Math.sign(pg.weight), t);
+      }
+      if (!pg.dragging && t - pg.lastPush > 0.16) pg.weight = mix(pg.weight, 0, follow(9, dt));
+      pg.leaning = reduced.matches ? 0 : mix(pg.leaning, pg.weight * (end ? 0.05 : 0.14), follow(16, dt));
+      pg.turn = Math.min(1, pg.turn + dt / 1.15);
+      pg.pos = (mix(pg.from, pg.page, outExpo(pg.turn)) + pg.leaning) * h;
+      track.style.transform = `translateY(${-pg.pos}px)`;
+      const n = secs.length;
+      marks.forEach((m, i) => {
+        const on = i === pg.page;
+        const f = reduced.matches ? 1 : follow(10, dt);
+        m.h = mix(m.h, on ? 24 : 8, f);
+        m.a = mix(m.a, on ? 0.95 : 0.3, f);
+        Object.assign(m.mark.style, { height: `${m.h}px`, opacity: m.a });
+        m.mark.parentNode.style.top = `${h / 2 - ((n - 1) / 2 - i) * 30 - 15}px`;
+      });
+    }
+    function tick(dt, t, live) {
+      if (!live) {
+        for (const s of secs) s.leaving?.();
+        return;
+      }
+      const w = root.clientWidth;
+      const h = root.clientHeight;
+      if (w < 10 || h < 10) return;
+      /* While the page is changing size only what is in view follows; the rest once it has settled. */
+      const size = `${w}x${h}`;
+      const settled = size === lastSize;
+      lastSize = size;
+      const s0 = secs[0];
+      pg.ready = !introBusy() && s0.time >= s0.length;
+      pagerTick(dt, t, h);
+      if (introPlaying()) intro.held = crFrame;
+      /* The rail comes back together with the dots. */
+      if (!pg.ready && (introBusy() || s0.time >= 0)) chrome.cleared = crFrame;
+      const now = reduced.matches ? 0 : t;
+      const step = Math.min(dt, 1 / 30);
+      secs.forEach((s, i) => {
+        s.top = i * h;
+        Object.assign(s.root.style, { top: `${s.top}px`, height: `${h}px` });
+        const inView = s.top < pg.pos + h && s.top + h > pg.pos;
+        let moved = false;
+        if (s.fitted !== size && (settled || inView)) {
+          s.fitted = size;
+          s.w = w;
+          s.h = h;
+          s.arrange(w, h);
+          moved = true;
+        }
+        if (!s.fitted) return;
+        if (s.time < 0) {
+          if (crSeen.has(i) || reduced.matches) {
+            crSeen.add(i);
+            s.time = s.length;
+            moved = true;
+          } else if (!introPlaying() && s.top <= pg.pos + h / 2) {
+            crSeen.add(i);
+            s.time = 0;
+            moved = true;
+          }
+        } else if (s.time < s.length) {
+          s.time = Math.min(s.length, s.time + step);
+          moved = true;
+        }
+        if (moved) s.pose(Math.max(0, s.time));
+        if (moved || inView) s.idle(now, step);
+      });
+    }
+
+    root.addEventListener("pointermove", (e) => {
+      pointer = local(e, root);
+      pg.dragY = e.clientY;
+    });
+    root.addEventListener("pointerleave", () => (pointer = null));
+    root.addEventListener("pointerdown", (e) => {
+      if (!pg.ready || e.target.closest(".qz-cr-dot") || e.button > 2) return;
+      pg.dragging = true;
+      pg.dragFrom = pg.dragY = e.clientY;
+      root.setPointerCapture(e.pointerId);
+    });
+    const drop = () => (pg.dragging = false);
+    root.addEventListener("pointerup", drop);
+    root.addEventListener("pointercancel", drop);
+    root.addEventListener("contextmenu", (e) => e.preventDefault());
+    root.addEventListener("wheel", (e) => {
+      const notches = -e.deltaY / (e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 0.1 : 100);
+      /* At either end the website scrolls on instead of the page leaning. */
+      if ((pg.page === 0 && notches > 0) || (pg.page === secs.length - 1 && notches < 0)) return;
+      e.preventDefault();
+      pg.wheel += notches;
+    }, { passive: false });
+    const refit = () => {
+      widths.clear();
+      for (const s of secs) s.fitted = "";
+    };
+    document.fonts?.addEventListener("loadingdone", refit);
+    /* As in game, a new language builds the page again; what was seen stays at its end. */
+    langHooks.push(() => {
+      widths.clear();
+      build();
+    });
+    build();
+    crStage = { root, tick };
+    crWake();
+    return root;
   }
 
   const KL_KEYS = ["Q", "Alpha3", "Alpha4", "T", "O", "Minus", "Equals", "Backslash", "Space", "B", "H", "Period", "A", "LeftShift", "UpArrow", "Return"];
@@ -1310,7 +2273,7 @@
       S("Font Size", 1, 0.5, 2, 0.01, "0.00 x"),
       S("Line Spacing", 1, 0.5, 2, 0.01, "0.00 x")
     ] }] },
-    { key: "credits", title: "Credits", icon: "star", group: 2, pages: [{ title: "Credits", rows: [X(creditsPage)] }] }
+    { key: "credits", title: "Credits", icon: "star", group: 2, pages: [{ title: "Credits", cls: "cr", rows: [X(creditsPage)] }] }
   ];
 
   /* ---------- Key Viewer: Quick Setup, the live preview and the layout editor ----------
@@ -2909,7 +3872,7 @@
     const key = `${cat.key}/${i}`;
     if (!built.has(key)) {
       const def = cat.pages[i];
-      const page = el("div", `qz-page${def.full ? " full" : ""}`);
+      const page = el("div", `qz-page${def.full ? " full" : ""}${def.cls ? ` ${def.cls}` : ""}`);
       page.setAttribute("role", "tabpanel");
       const col = el("div", "qz-col");
       page.append(col);
@@ -2936,6 +3899,7 @@
   }
 
   function go(cat, i) {
+    if (introBusy()) introFinish();
     const prev = current;
     if (prev && prev.cat === cat && prev.i === i) return;
     lastTab.set(cat.key, i);
@@ -2957,10 +3921,19 @@
     });
     const next = pageFor(cat, i);
     const old = prev && pageFor(prev.cat, prev.i);
-    next.classList.remove("leave", "enter");
-    pages.insertBefore(next, cover);
-    current = { cat, i, page: next };
-    syncBand();
+    const show = () => {
+      next.classList.remove("leave", "enter");
+      pages.insertBefore(next, cover);
+      current = { cat, i, page: next };
+      syncBand();
+      crWake();
+    };
+    /* CreditsIntro swaps the page in while the window is out of sight. */
+    if (old && old !== next && cat.key === "credits" && creditsIntro(() => {
+      old.remove();
+      show();
+    })) return;
+    show();
     if (old && old !== next && !reduced.matches) {
       old.classList.add("leave");
       next.classList.add("enter");
