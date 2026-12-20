@@ -32,7 +32,7 @@
   const G = (row, ...gut) => ({ t: "gutter", row, gut });
   const X = (build) => ({ t: "custom", build });
 
-  const VERSION = "3.0.8-alpha-13";
+  const VERSION = "3.0.8-alpha-14";
   const ACCENT = "ff9999";
   const FEATURE = (on = true) => T("Use this feature", true, "Turns this feature on or off while keeping this tab visible. To hide the tab, switch it off in Features.", { v: on });
   const ANCHORS = ["Closest", "Top Left", "Top Center", "Top Right", "Middle Left", "Middle Center", "Middle Right", "Bottom Left", "Bottom Center", "Bottom Right"];
