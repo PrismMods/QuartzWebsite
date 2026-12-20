@@ -60,7 +60,7 @@ The **Reset** card on **Home** has two buttons. **Reset All Settings** puts ever
 
 ## Turning Quartz off
 
-The power button at the bottom of the sidebar switches all of Quartz off and on in one press. While it's off, nothing Quartz does stays active in the game, and every page sits under a **Quartz is inactive** cover with a **Turn On** button, so settings can't be changed by accident.
+The power button at the bottom of the sidebar switches all of Quartz off and on in one press. While it's off, nothing Quartz does stays active in the game, and every page sits under a **Quartz is inactive** cover with a **Turn On** button, so settings can't be changed by accident. Quartz stays off until you turn it back on, including when you restart the game under UnityModManager.
 
 ## Language
 

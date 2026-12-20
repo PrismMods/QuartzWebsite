@@ -1,6 +1,6 @@
 # Judgement
 
-A row of hit-judgement counts — Overload through Perfect to Miss — shown as an overlay during gameplay.
+A row of hit-judgement counts — Overload through Perfect to Miss — shown as an overlay during gameplay. A midspin counts as one hit.
 
 ## Where to find it
 
