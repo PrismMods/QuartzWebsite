@@ -18,9 +18,7 @@ Only the ticks and the travel between tiles slow down. A pause, free roam or hol
 
 ## First hit timing
 
-At a checkpoint placed by the level creator, the first hit uses the level's original timing window, even if you select that tile yourself.
-
-When you practice from a regular tile, a slower countdown widens the first hit's timing window. A faster countdown keeps the original window.
+The game judges the first hit after the countdown with its own rules. Because the countdown tiles are slowed down, the timing window of that first hit follows the slower countdown speed.
 
 !!! note
     While a TUFReplay replay is playing back, the game's own countdown is used.
