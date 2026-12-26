@@ -1,36 +1,29 @@
 # Network
 
-Sends every connection Quartz makes through an HTTP proxy, and tests whether the servers Quartz uses can be reached from A Dance of Fire and Ice.
+Sends Quartz's connections through an HTTP proxy and tests the connection. Open **Settings** and scroll to **Network**.
 
-## Where to find it
+## Proxy
 
-Open the **Settings** page in the in-game menu and scroll to **Network**, below **Updates**.
+| Setting | Purpose |
+|---------|--------------|
+| **Use Proxy** | Applies the proxy to [TUF](tuf.md), updates, addon update checks and CSS images. No restart is necessary. |
+| **Proxy Address** | `host:port`, for example `127.0.0.1:8080`. HTTP only; SOCKS is not supported. |
+| **Username (optional)**, **Password (optional)** | Proxy login. |
 
-## Using a proxy
+While **Use Proxy** is on, an unreachable or invalid proxy makes connections fail. Quartz never connects directly. Browser links, the game, other mods and addons do not use this proxy.
 
-- **Use Proxy** — turns the proxy on. It covers [TUF](tuf.md) browsing and downloads, updates (including the check at launch), addon update checks, and CSS images. Changes apply right away, without a restart.
-- **Proxy Address** — the proxy as `host:port`, for example `127.0.0.1:8080`. Only HTTP proxies work; SOCKS proxies are not supported.
-- **Username (optional)** and **Password (optional)** — for proxies that need a login.
+!!! warning
+    The password is stored as plain text in `Network.json` in the Quartz data folder. Profiles and exports do not include that file.
 
-While **Use Proxy** is on, nothing Quartz does connects directly. If the proxy is unreachable or its address isn't valid, connections fail instead of going around it.
+## Connection Test
 
-!!! warning "The password is stored as plain text"
+**Test Connection** checks TUF and GitHub.
 
-    It is saved in `Network.json` in Quartz's data folder. That file is left out of [profiles](profiles.md) and exported profiles, so sharing a profile never shares your proxy login.
-
-!!! note
-
-    Links that open in your browser, the game's own connections, and connections made by other mods or by addons don't use this proxy.
-
-## Testing the connection
-
-**Test Connection** connects to TUF and GitHub with the settings above and shows a result for each:
-
-| Result | What it means |
-|--------|---------------|
-| connected through the proxy / without a proxy | The server answered; the time it took is shown. |
-| blocked, the proxy address isn't valid | Fix **Proxy Address**; nothing was sent. |
+| Result | Solution |
+|--------|------------|
+| connected through the proxy, or without a proxy | Nothing. |
+| blocked, the proxy address isn't valid | Correct **Proxy Address**. |
 | the proxy rejected the username or password | Check the login. |
-| untrusted certificate, the network may be intercepting it | See [Troubleshooting](../troubleshooting.md#tuf-doesnt-load-on-one-network). |
-| timed out / couldn't connect | The proxy or the server could not be reached. |
-| unexpected response | Something answered, but not the way the server should; the status code is shown. |
+| untrusted certificate, the network may be intercepting it | See [Troubleshooting](../troubleshooting.md#blocked-tuf-connection). |
+| timed out, couldn't connect | The proxy or server is unreachable. |
+| unexpected response | The server answered with an error; note the status code. |

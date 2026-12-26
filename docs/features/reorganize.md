@@ -1,51 +1,44 @@
 # Reorganize
 
-Reorganize mode is where you place Quartz's overlays on screen: drag them, resize and rotate them, and pin them to a corner or edge so they stay put on any resolution.
+Reorganize places overlays on screen. The menu key opens it.
 
-## Where to find it
+![The Reorganize hub over a level, with the combo overlay selected](../assets/reorganize-hub.webp)
 
-Press the menu key (default ++alt+k++). Instead of the settings window, it opens the reorganize hub: the game dims, every overlay becomes movable, and the middle of the screen offers these buttons.
+1. The selected overlay, with handles at its corners and a knob above it.
+2. **Bring Overlays On Screen**: moves every overlay that is off screen back inside.
+3. **Saved Positions**: opens the [saved positions](#saved-positions) panel.
+4. **Settings**: opens the settings window. Closing it returns to the hub.
+5. **Close**: closes Quartz.
+6. The exact values of the selected overlay.
 
-| Button | What it does |
-|--------|--------------|
-| **Settings** | Opens the settings window on top of the hub. Its close button takes you back to the hub, not out of Quartz. |
-| **Saved Positions** | Opens a panel beside the hub for saving and loading overlay positions (see below). |
-| **Bring Overlays On Screen** | Moves every overlay that sits partly or fully off the screen back inside it. |
-| **Close** | Leaves reorganize mode and closes Quartz. |
+++esc++ goes back one step: it deselects, then closes the settings window, then closes the hub.
 
-++esc++ steps back one level at a time: first it deselects the overlay you picked, then it closes the settings window if it's open, and finally it closes the hub. The menu key itself can be changed with **Toggle Menu Keybind** on the **Settings** page.
+## Move Overlays
 
-## Moving overlays
+Every movable overlay has a box and a name tag, even if it is empty.
 
-- **Finding them** — every movable overlay shows a faint box with its name tag above it, so you can spot overlays that are empty or hidden right now.
-- **Select and drag** — click an overlay to select it, then drag it anywhere. It snaps to the edges and centre of the screen and to other overlays as you move; hold ++alt++ while dragging to place it freely. Click empty screen to deselect.
-- **Resize** — drag any corner grip of the selected overlay.
-- **Rotate** — drag the knob above the selected overlay's outline.
-- **Stacked overlays** — when overlays overlap, the selected one keeps the drag even if another sits on top of it. Click again without dragging to move the selection one layer down, so a covered overlay can always be reached.
+| Task | Action |
+|----|---------|
+| Move | Drag the overlay. It snaps to edges, center and other overlays; hold ++alt++ to stop snapping. |
+| Resize | Drag a corner of the selected overlay. |
+| Rotate | Drag the knob above the selected overlay. |
+| Select a covered overlay | Click again without dragging. |
+| Deselect | Click empty space. |
+| Set exact values | Use **X Position**, **Y Position**, **Size** and **Rotation** in the panel of the selected overlay. |
+| Undo, redo | ++ctrl+z++, then ++ctrl+shift+z++ or ++ctrl+y++. The history is shared with the [Key Viewer](key-viewer.md) editor. |
 
-The selected overlay also gets a small panel with its name and **X Position**, **Y Position**, **Size**, and **Rotation** sliders for exact values. Drag the panel by its background to move it out of the way; it reopens where you left it.
+Most overlay pages also have **Reset Position** (**Reset Popup Position** for Calibration).
 
-Everything Quartz draws on screen joins in: the Key Viewer (and its foot keys and tabub picture), Combo, Judgement, Progress Bar, Song Title, Panels, the Practice Difficulty readout, and a stand-in for the Calibration popup.
+## Saved Positions
 
-## Saved positions
+1. In **Overlay**, select **All Overlays** or one overlay.
+2. Type a name and press **Save Position**. An empty name becomes **Position 1**, **Position 2** and so on.
+3. Press **Load** on a saved row to move the overlays back.
 
-**Saved Positions** keeps named snapshots of where your overlays sit, so you can switch between setups.
-
-- The **Overlay** dropdown at the top picks what a save covers: **All Overlays** saves and loads every overlay at once, or pick one overlay (the Key Viewer, Combo, Judgement, Song Title, Progress Bar, the Practice Difficulty readout, or a single panel) to save just that one.
-- Type a name and press **Save Position**. Leave the name empty and it's called *Position 1*, *Position 2* and so on.
-- Each saved position gets a row: edit its name and press ++enter++ to rename it, press **Load** to move the overlays back, or hold **Delete** to remove it.
-
-A Key Viewer save also keeps its size and the foot keys' placement. Panel saves follow the panel's place in the panel list, so deleting or reordering panels can point a save at a different panel. Saved positions belong to the active [profile](profiles.md).
+Press ++enter++ to rename a row, and hold **Delete** to remove it. Saved positions belong to the [profile](profiles.md). A panel save follows the panel's place in the list, so deleting or reordering panels can change its target.
 
 ## Anchors
 
-Each overlay is pinned to one of nine anchor points — the corners, the middle of each edge, or the centre — and keeps its distance from that point when the screen size changes. While an overlay is selected, a line joins it to its anchor so you can see which one it uses.
+Each overlay keeps its distance from one of nine points (corners, edge centers, screen center) when the screen size changes. A line shows the anchor of the selected overlay.
 
-The **Anchor** dropdown on the Combo, Judgement, Progress Bar, Song Title and Panels pages picks the anchor. Its first option, **Closest**, is the default: the overlay re-anchors to the nearest of the nine as you move it, so an overlay dragged into the top-right corner is pinned to **Top Right** without you choosing it. Pick any other option to pin it there for good.
-
-## Undo and redo
-
-++ctrl+z++ undoes a move, resize, or rotation; ++ctrl+shift+z++ or ++ctrl+y++ redoes it. Reorganize and the [Key Viewer](key-viewer.md) layout editor share one history, so the shortcuts step back through both in the order you made the changes.
-
-!!! tip
-    Lost an overlay off screen? Its page has a **Reset Position** button (**Reset Popup Position** for Calibration) that puts it back.
+The **Anchor** setting on an overlay's page fixes it. The default, **Closest**, uses the nearest point as you move the overlay.

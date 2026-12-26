@@ -1,40 +1,32 @@
 # Restriction
 
-Two independent ways to force a run to end early based on how you're playing, for practicing under stricter conditions than the game enforces by default.
-
-## Where to find it
-
-Open the Quartz menu in-game and go to **Gameplay** in the sidebar. Restriction is two pages there: **Judgement Restriction** and **Death Limit**.
+Two features in the **Gameplay** category that end a run early.
 
 ## Judgement Restriction
 
-Instantly fails the run the moment a hit breaks a rule you choose:
+Fails the run at the first hit that breaks the selected rule.
 
-- **Minimum Accuracy** — fail if a single hit's accuracy drops below a threshold.
-- **Pure Perfect Only** — anything less than a Perfect fails the run.
-- **X-Perfect Only** — same, but requires X-Perfect specifically (needs the XPerfect mod, or an ADOFAI version with X-Perfect built in (the r150 alpha and later)).
-- **No Too Early** — fail on a Too Early judgement.
-- **Custom Judgements** — pick exactly which judgements are allowed; anything else fails.
+| Rule | Failure condition |
+|------|----------------|
+| **Minimum Accuracy** | A hit below the accuracy that you set. |
+| **Pure Perfect Only** (default) | Anything less than a Perfect. |
+| **X-Perfect Only** | Anything less than an X-Perfect. Needs [X-Perfect](overlays.md#x-perfect). |
+| **No Too Early** | A Too Early judgement. |
+| **Custom Judgements** | Any judgement that you did not tick. |
 
-!!! warning "Custom Judgements needs at least one judgement ticked"
-    With nothing ticked — which is how it starts — this mode fails nothing at all, rather than failing everything. Tick the judgements you want to *allow* before relying on it.
+!!! warning
+    **Custom Judgements** with nothing ticked never fails a run.
 
-The fail screen shows a message you can customize, with `{judgement}` standing in for whichever judgement broke the run.
+You can change the message on the fail screen. `{judgement}` stands for the judgement that broke the rule.
 
-### Restricting only part of a level
-
-By default the rule covers the whole chart. Turn on **Restrict Only In Sections** to narrow it to the stretches you actually want to drill: press **Add Section** and set that section's **Start (%)** and **End (%)** to a percentage range of the level. Hits taken inside a range are judged exactly as above; everywhere else the restriction stays out of the way, so a slip in the easy half doesn't end a run you started for the one transition you keep dropping.
-
-Sections can overlap, order doesn't matter, and you can have up to 16 of them. **Remove** deletes one.
-
-!!! warning "Sections on, but none added, fails nothing"
-    With the toggle on and an empty section list there is nowhere for the rule to apply, so no hit can ever end the run. The page says as much in place of the list — add a section, or turn the toggle back off to restrict the whole level.
+To limit the rule to parts of a level, turn on **Restrict Only In Sections**, press **Add Section** and set **Start** and **End** as percentages of the level. Up to 16 sections are possible, and they can overlap. With this switch on and no section, no run fails.
 
 ## Death Limit
 
-Fails the run once too many misses or overloads pile up, instead of on the first one:
+Ends a No Fail run when a limit is reached.
 
-- **Limit Misses** / **Max Misses** and **Limit Overloads** / **Max Overloads** — cap each independently.
-- **Limit Deaths (Miss + Overload)** / **Max Deaths** — cap the combined total instead.
-
-Pairs well with **No Fail** — since No Fail keeps the run going through misses, Death Limit gives you a hard stop instead of playing out the whole chart.
+| Setting | Limit |
+|---------|-------|
+| **Limit Deaths (Miss + Overload)**, **Max Deaths** | Misses and overloads together. On by default, at 10. |
+| **Limit Misses**, **Max Misses** | Misses only. |
+| **Limit Overloads**, **Max Overloads** | Overloads only. |

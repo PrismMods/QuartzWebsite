@@ -33,6 +33,24 @@ extra_css:
 extra_javascript:
   - javascripts/header-links.js
 
+# The addresses of pages that were merged into others. Naming a plugin drops the default one, so search is named too.
+plugins:
+  - search
+  - redirects:
+      redirect_maps:
+        features/bug-fixes.md: features/tweaks.md#bug-fixes
+        features/combo.md: features/overlays.md#combo
+        features/hide-judgements.md: features/visuals.md#hide-judgements
+        features/judgement.md: features/overlays.md#judgement
+        features/keyboard-chatter-blocker.md: features/key-limiter.md#keyboard-chatter-blocker
+        features/otto-icon.md: features/visuals.md#otto-icon
+        features/planet-colors.md: features/visuals.md#planet-colors
+        features/progress-bar.md: features/overlays.md#progress-bar
+        features/song-title.md: features/overlays.md#song-title
+        features/tile-arc.md: features/visuals.md#tile-arc
+        features/tutorial.md: index.md#tutorial
+        features/ui-hider.md: features/visuals.md#ui-hiding
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -57,36 +75,26 @@ extra:
 
 nav:
   - Overview: index.md
-  - Getting started:
+  - Getting Started:
       - Install: install.md
       - Troubleshooting: troubleshooting.md
   - Features:
       - features/index.md
-      - Features tab: features/features-tab.md
-      - Tutorial: features/tutorial.md
+      - Features Tab: features/features-tab.md
       - Overlays & HUD:
+          - Overlays: features/overlays.md
           - Key Viewer: features/key-viewer.md
-          - Combo: features/combo.md
-          - Judgement: features/judgement.md
-          - Progress Bar: features/progress-bar.md
-          - Song Title: features/song-title.md
           - Panels: features/panels.md
           - Reorganize: features/reorganize.md
           - Fonts: features/in-game-overlay.md
       - Editor: features/editor.md
-      - Visual & Gameplay tweaks:
-          - Planet Colors: features/planet-colors.md
+      - Visual & Gameplay Tweaks:
+          - Visuals: features/visuals.md
           - Effect Remover: features/effect-remover.md
-          - Hide Judgements: features/hide-judgements.md
-          - UI Hider: features/ui-hider.md
-          - Otto Icon: features/otto-icon.md
-          - Tile Arc: features/tile-arc.md
           - Tweaks: features/tweaks.md
           - Optimizer: features/optimizer.md
-          - Bug Fixes: features/bug-fixes.md
       - Input & Restrictions:
           - Key Limiter: features/key-limiter.md
-          - Keyboard Chatter Blocker: features/keyboard-chatter-blocker.md
           - Restriction: features/restriction.md
           - Calibration: features/calibration.md
           - Practice Difficulty: features/practice.md

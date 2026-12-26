@@ -1,95 +1,114 @@
 # Key Viewer
 
-An on-screen key display with per-key press counters, KPS (keys per second), and a total counter — built in a free-form layout editor where every element is dragged, resized, and styled directly on a canvas. It speaks DM Note's preset format natively, so existing DM Note presets import losslessly, and it has its own `.qkv` format for carrying a whole setup between Quartz installs. You can use it inside full Quartz or install the [standalone Key Viewer](../install.md#standalone-key-viewer).
-
-## Where to find it
-
-In full Quartz, open the menu in-game and select **Overlay → Key Viewer** from the sidebar. The standalone edition opens directly to the same Key Viewer page.
+An on-screen key display with press counters, KPS (keys per second) and a total. It reads DM Note presets. Open **Overlay → Key Viewer**. It is also available as a [standalone edition](../install.md#standalone-key-viewer).
 
 ## Quick Setup
 
-The Key Viewer page opens on **Quick Setup**, four steps that cover what most players need:
+The page opens on **Quick Setup**.
 
-1. **Layout** — Quick Setup counts the keys in your current layout (only keys with a key bound, so a spare key with nothing assigned doesn't count) and selects that key count. Pick a key count to see your own layouts with that many keys, the stock one (**Stock 10 Keys** and so on), and **+ New Layout** to add another. Click a layout to switch to it. Picking a stock layout never overwrites one you changed in the editor: it's added as a new layout instead. Pick a foot key count from the **Foot Keys** chips if you play with pedals. The name box under the layouts renames the layout you're using, and holding **Delete Layout** removes it (**Undo Last Change** brings it back; your last layout can't be deleted).
-2. **Keys** — press **Bind Keys**, then press your keys one by one, left to right and top to bottom, the way they sit in the layout. The key to press next blinks in **Your Layout**. ++esc++ stops early and keeps what you pressed. To change one key, click it in the layout under **Bind Keys**, then press the new key.
-3. **Look** — choose a theme (**Quartz**, **Purple**, **Ocean**, **Mint**, **Dark**, **Light**) or make your own:
-    - **Base Color** builds the whole look from one color: box, outline, text and rain.
-    - **Custom** lets you set each color yourself: key, outline and text (idle and pressed) and the rain colors.
+![The Key Viewer page on Quick Setup with a 10-key layout and its preview at the bottom](../assets/key-viewer-quick.webp)
 
-    Then tune **Size**, **Gap Between Keys** and **Key Outline**.
-4. **Rain and Counters** — **Rain Speed**, **Rain Height**, **Press Counters**, **KPS Box** and **Total Box**.
+1. **Layout**: pick a key count, then one of your layouts, a stock layout or **+ New Layout**. A changed layout is never overwritten. **Foot Keys** adds pedal keys. The name box renames the layout, and holding **Delete Layout** removes it.
+2. **Keys**: press **Bind Keys**, then press your keys left to right and top to bottom. ++esc++ stops and keeps the keys pressed so far. To change one key, click it and press the new key.
+3. **Look**: pick a theme (**Quartz**, **Purple**, **Ocean**, **Mint**, **Dark**, **Light**), one **Base Color** or **Custom** colors. Set the font, **Size**, **Gap Between Keys** and **Key Outline**.
+4. **Your Layout**: a live preview that reacts to your keys.
+5. **Customize Layout…**: opens the [layout editor](#layout-editor).
 
-Number settings use a small **−** / value / **+** box: click **−** or **+** (hold to repeat), click the value to type a number, drag sideways on it, or use the mouse wheel.
+The last step, **Rain and Counters**, is below **Look**. It has **Note Rain**, **Rain Speed**, **Rain Height**, **Press Counters**, **KPS Box**, **Total Box** and **Show Outside Gameplay**.
 
-The preview sits in a panel at the bottom of the menu, so it stays in view while you scroll and change settings; drag the panel's top edge to make it taller. **Your Layout** shows your whole layout as large as it fits, with press counters, and it's live: press your keys and they light up and draw the same rain as in game. It updates the moment you change a setting. **Move It on Screen** opens the arrange screen, and **Undo Last Change** (or ++ctrl+z++) takes back a layout, theme or color change. Fine-tuning lives in the collapsed **Advanced Settings** section.
+**Move It on Screen** opens [Reorganize](reorganize.md), **Undo Last Change** (++ctrl+z++) takes back a layout or look change, and **Advanced Settings** holds fine-tuning. In a number box, click **−** or **+**, click the value to type, drag it or use the mouse wheel.
 
-For anything more — moving single keys, stats, graphs, images, DM Note presets — press **Customize Layout…** to open the full editor below. **Back to Quick Setup** returns, and your layout stays as it is.
+## Layout Editor
 
-## The layout editor
+![The layout editor with one key selected, its settings on the right and the toolbar at the bottom](../assets/key-viewer-editor.webp)
 
-The editor is a zoomable canvas with the live key viewer on it:
+1. **Back to Quick Setup**: closes the editor.
+2. **Element**: the settings of the selection, in tabs.
+3. **Hand**: the tabs with hand keys.
+4. **Foot**: the tabs with foot keys.
+5. Layers icon: adds a key, stat, graph or image.
+6. Grid icon: turns snapping on or off.
+7. Folder icon: [imports and exports](#import-and-export) layouts.
 
-- **Move and arrange** — drag elements anywhere, resize from the handles, and multi-select with a marquee or ++shift++-click. **Snap** keeps dragging and resizing aligned to the grid and neighbouring edges, with guides while you move; turn it off for one-pixel placement. Hold ++alt++ while dragging to temporarily reverse the current snapping choice, or ++shift++ to lock the drag to one axis.
-- **Canvas navigation** — scroll to pan, or drag with the middle or right mouse button. Press ++plus++ and ++minus++ to zoom, ++0++ for actual size, and **Fit** to frame the whole layout. Arrow keys nudge the selection; ++delete++ removes it.
-- **Add elements** — **Add Key**, **Add Stat** (KPS, average and max KPS, total), **Add Graph** (a live KPS line or bar graph), and **Add Image** (a standalone picture element that can be layered, duplicated, and embedded on export).
-- **Built-in styles** — the **Style** selector seeds a tab from a preset layout, from small key rows up to a full **108 Keys** keyboard, as a starting point to rearrange and restyle.
-- **Inspector** — the panel beside the canvas styles whatever is selected, in tabs: **Element** (position, size, binding), **Rain**, **Counter**, **Style**, and **Settings**. Select several elements to edit their shared properties at once. In **X**, **Y**, **Rain Offset X**, and **Rain Offset Y**, a larger value moves the element right or up, and a smaller value moves it left or down.
-- **Color and gradient controls** — select any color row to open a compact popup with a color wheel, a direct hex field, and RGB or HSV channel sliders, or switch to a multi-stop gradient directly in the **Style** tab. In full Quartz, **Wide color picker** on the main **Settings** page puts the wheel and controls side by side for shorter displays.
-- **Per-key input** — **Rebind Key** captures a new binding with a click, **Set Ghost Key** gives an element a secondary key for ghost rain, and **Count Toward Total** is per-element.
-- **Element images** — the **Style** tab's **Image** section swaps an element's box for a picture, given a file path, `file://`/`http(s)://` URL, or `data:` URI (web images download once and are cached, and the picture is clipped to the element's shape). A separate **Image While Pressed** swaps in a second picture only while the key is held. **Cover**, **Contain**, **Stretch**, and **None** control how the picture fills the shape.
-- **Disabled** stops an element from drawing in game and from counting presses, without removing it from the layout. Disabled elements dim on the canvas but stay selectable there, so you can turn them back on.
-- **Labels and counters, per element** — **Show Label** turns an element's label off so the counter sits centered in the whole box, leaving the box, border, and rain untouched. **Label While Pressed (empty = same)** gives a key a second label shown only while it's held. **Show Counter While Pressing** (on the **Counter** tab) hides the counter for as long as the key is down and brings it back on release, keeping its space reserved so nothing shifts.
-- **Edge Spacing** — with the counter placed above, below, left, or right of the label, the two sit at opposite edges of the box. **Edge Spacing** (on the **Counter** tab, 0–128 px) sets how far each stays from its edge. Stats follow the same rule. With **Show Label** off, the count alone still follows its alignment and Edge Spacing; pick **Center** to put it in the middle. Layouts saved before alpha-10 move their old counter spacing into Edge Spacing once, and keys with the label off keep their centered count.
-- **Tabs** — keep several layouts side by side (each with its own **Tab Name**) and switch between them. Drag a tab to reorder it; the saved layout keeps that order. The toolbar carries two strips: **Hand** tabs are your key layouts, and **Foot** tabs hold foot keys, and each strip keeps its own order. One of each can be active at a time, and whichever you aren't editing shows through as a ghost on the canvas so you can line the two up.
-- **Foot keys** — the **Foot** strip has its own add and remove buttons. Add builds a foot tab with the number of foot keys you pick, and remove offers **Hide foot keys** to switch them off while keeping the tab, or **Delete this foot tab** to throw it away. In game the foot keys are their own panel, placed beside the hand keys to start with and dragged anywhere in Reorganize mode, with their own **Foot Scale**, **Foot Offset X**, and **Foot Offset Y**. The foot offsets are measured from the hand panel, so moving the Key Viewer carries the foot keys along; **Reset Position** puts them back beside the hand keys. Foot presses light up but don't count toward the total.
-- **Duplicate tabs** — the duplicate button on the **Hand** or **Foot** strip copies the tab you have open, with every element on it, into a new tab.
-- **Copy and paste styles** — **Copy Style** in the inspector toolbar (or ++ctrl+shift+c++) copies the selected element's look: colors, shape, text, notes, and counter. **Paste Style** (or ++ctrl+shift+v++) gives the selected elements that look while their position, size, key, and label stay. Keys and stats share styles with each other; graphs and knobs only take a style copied from their own kind.
-- **Editor shortcuts** — ++ctrl+a++ selects every element, ++ctrl+d++ duplicates the selection beside it, ++shift++ plus an arrow key nudges further, and ++f++ (or the fit button) frames the selection. Elements can be aligned to the **Center** and **Middle** of the selection.
-- **Bind Keys in Order** — select several keys, click it, then press one key for each in turn, left to right and top to bottom. The editor warns when two elements share the same key, and an empty tab shows an **Add Key** button.
-- **Undo/redo** — every edit is undoable with ++ctrl+z++, and ++ctrl+shift+z++ or ++ctrl+y++ redoes it; held nudges coalesce into a single step, and an edit that changed nothing doesn't take up a step. The editor shares one history with [Reorganize](reorganize.md), so the shortcuts step back through both in order.
+### Canvas
 
-!!! note "Coming from an older Quartz"
-    The previous Simple and DM Note modes are gone. Your existing setup — either mode — is converted into an editor layout automatically the first time this version runs, and **Migrate** can re-run that conversion on demand.
+| Task | Action |
+|----|---------|
+| Move, resize | Drag an element or its handles. |
+| Select several | Drag a box, or ++shift++ and click. ++ctrl+a++ selects all. |
+| Reverse snapping | Hold ++alt++ while dragging. |
+| Lock the axis | Hold ++shift++ while dragging. |
+| Pan | Scroll, or drag with the middle or right mouse button. |
+| Zoom | ++plus++, ++minus++, ++0++ for 100%; ++f++ fits the selection, or the whole tab when nothing is selected. |
+| Nudge, delete | Arrow keys (++shift++ for larger steps), ++delete++. |
+| Duplicate | ++ctrl+d++ |
+| Copy and paste a style | ++ctrl+shift+c++, ++ctrl+shift+v++. Keys and stats share styles; graphs and knobs do not. |
+| Undo, redo | ++ctrl+z++, ++ctrl+shift+z++ or ++ctrl+y++ |
+
+### Elements
+
+The layers icon opens a menu with **Add Key**, **Add Stat** (KPS, average, maximum, total), **Add Graph** (line or bar) and **Add Image**. The settings of the selection have the tabs **Element**, **Style**, **Rain**, **Counter** and **Settings**. Larger **X** and **Y** values, including rain offsets, move right and up.
+
+| Setting | Purpose |
+|---------|--------------|
+| **Rebind Key**, **Set Ghost Key** | Main key and a second key for ghost rain. |
+| **Count Toward Total** | Whether presses count in the total. |
+| **Bind Keys in Order** | Binds the selected keys one after another. |
+| **Disabled** | Hides the element in the game and stops counting. |
+| **Show Label** | Off centers the counter. |
+| **Label While Pressed (empty = same)** | A second label while the key is held. |
+| **Show Counter While Pressing** | Off hides the counter while the key is held. |
+| **Edge Spacing** | Distance of label and counter from the edges, 0 to 128 px. |
+| **Image (path or URL)**, **Image While Pressed (path or URL)** | A picture from a file path, `file://` or web URL, or `data:` URI, with **Cover**, **Contain**, **Stretch** or **None**. |
+
+Color rows open a picker with hex, RGB and HSV; the **Style** tab also has gradients.
+
+### Tabs and Foot Keys
+
+Each tab is a layout. **+** beside **Hand** adds a tab from a preset layout, up to **108 Keys**; the layers icon duplicates the open tab, and holding **−** deletes it. Name the tab in **Tab Name** on the **Settings** tab, and drag tabs to reorder them. One **Hand** tab and one **Foot** tab are active at a time; the other shows faintly on the canvas.
+
+The foot keys are a separate panel that moves with the hand panel. Place them in Reorganize, and set their size with **Foot Scale**. **Reset Position** puts them back beside the hand keys. They do not count toward the total. **−** beside **Foot** offers **Hide foot keys** or **Delete this foot tab**.
 
 ## Rain
 
-- **Note Rain** — streaks rise from a key while it's held, with speed, track height, fade, and reverse direction controls.
-- **Ghost rain** — a separate streak for an element's ghost key, solid or dashed/dotted with adjustable dot and gap length.
-- **Note length follows the press** — a streak is exactly as long as you held the key, so a quick tap and a longer hold are visibly different.
-- **Delayed notes** — optionally hold back very short presses so quick taps still draw a readable streak.
-- **Rounded borders** — a streak drawn with a border and a corner radius gets rounded corners instead of square ones.
+Streaks rise from a key for as long as you hold it. You can set speed, height, fade and direction. Ghost keys have their own rain, solid or dotted. Short taps can be delayed so that their streaks stay readable.
 
-## Key input
+## Key Input
 
-- **Independent Key Input** — read presses as keyboard events carrying the moment they happened, rather than checking the keyboard once per frame. A tap too quick to fall inside a frame still registers, and a note keeps the length you actually held it for. Quartz falls back to the per-frame reading on its own whenever the key hook isn't running or the game window isn't focused, so nothing stops working if it can't be used.
-- **Minimum Lit Time** — hold a key lit for at least this long, so a very short tap is still visible instead of flashing by. Set it to 0 to light keys for exactly as long as they're held.
+| Setting | Purpose |
+|---------|--------------|
+| **Independent Key Input** | Reads timed key events, so very short taps register. Falls back to per-frame reading if the game is unfocused or the hook is not running. |
+| **Minimum Lit Time** | Shortest time that a key stays lit, 0 to 500 ms. |
 
-## Hiding your tapping pattern
+## Hide Your Tapping Pattern
 
-**This Tabub Is Mine** stops anyone watching from reading your tapping pattern off the key viewer. Past a point in the level, the note rain stops and a picture drops over the boxes, covering the part of a run where the pattern is worth copying.
+**This Tabub Is Mine** stops the rain and covers the keys with a picture, while presses still count.
 
-- **Hide Tabub From** — how far into the level the picture takes over. It fades in over the second leading up to that point and fades back out over the level's last second.
-- **Custom Tabub Image** — pick your own picture. **Use Built-in Image** goes back to the one that ships with the mod.
-- **Tabub Image Size** scales the picture, and you drag it into place in Reorganize mode like any other overlay. **Reset Tabub Position** puts it back.
+| Setting | Purpose |
+|---------|--------------|
+| **Hide Tabub From** | Level percentage at which the picture appears. It fades out in the last second. |
+| **Custom Tabub Image** | Your picture. **Use Built-in Image** restores the default. |
+| **Tabub Image Size** | Scale. Move the picture in Reorganize; **Reset Tabub Position** restores it. |
 
-Presses keep counting underneath the whole time, so nothing is lost from your counters, and everything returns to normal on the next attempt.
+## Import and Export
 
-## Saving and sharing layouts
+The folder icon at the bottom right of the layout editor opens this menu:
 
-- **Import** — load a Quartz `.qkv` or a DM Note preset JSON straight into a layout tab, including any custom CSS and embedded images the preset carries; embedded pictures are checked and decoded safely before they render. **Open Presets Folder** jumps to where they live.
-- **Export .qkv (Quartz)** — Quartz's own format: the layout *and* every Key Viewer setting, including your press counts. This is the one to send someone else running Quartz, or to carry a setup to another install.
-- **Export .json (DM Note)** — a plain DM Note preset, for sharing with DM Note users. Anything DM Note has no concept of — ghost keys, pressed labels, per-key KPS, foot-row markers, note shadows, press scaling, and the rest — can't come along, and the export names exactly what it left behind rather than dropping it quietly.
-- Both exports carry your pictures with them: an element image that points at a file on your disk is embedded into the export itself, so the layout looks the same on the receiving machine. Web URLs stay as links, and the export tells you if a file couldn't be read or was too large to embed.
-- **DM Note v2 gradients** — preset gradients carry over to key backgrounds, borders, labels, counters, note rain, and rain glow, including custom colour stops and angles.
-- **Custom CSS** — layer a DM Note custom CSS file over the layout. Quartz ships its own CSS engine for this, so existing DM Note skins keep working. Skins that pull fonts or images from the web now download them through a capped, time-limited fetcher, so a huge or hung download can't stall the game.
-- **KPS graph** — skins can declare a live line or bar graph through the CSS `--graph-*` variables. The graph spans the full time window set by `--graph-speed` (500–5000 ms).
+| Button | Purpose |
+|--------|--------------|
+| **Import** | Loads a `.qkv` file or a DM Note preset into the tab, with its CSS and images. |
+| **Open Presets Folder** | Opens the preset folder. |
+| **Export .qkv (Quartz)** | Layout, all Key Viewer settings and press counts. Use it between Quartz installations. |
+| **Export .json (DM Note)** | DM Note preset. A message lists what it cannot hold. |
 
-## JavaScript plugins
+Exports embed local images; web images stay as links.
 
-Quartz no longer runs DM Note JavaScript plugins. The engine was dropped in `v3.0.8-alpha-6` for compatibility with OrbitRenderer, which doesn't have the Jint library the engine needed. Custom CSS still works, and plugin entries in older settings are ignored.
+**Import Custom CSS** applies a DM Note CSS file over the layout, including web fonts, images and KPS graphs (`--graph-*` variables; `--graph-speed` 500 to 5000 ms).
 
-## Key Limiter sync
+## JavaScript Plugins
 
-Key Viewer works without [Key Limiter](key-limiter.md), including keys that only the input hook can see. When Key Limiter is switched on in full Quartz, **Sync Keys to Key Limiter** appears and overwrites its allowed keys with the keys shown in the viewer. It keeps them matched when you rebind keys or switch layouts, while blocked keys still render as full presses in the viewer. The same toggle sits on the Key Limiter page too.
+DM Note JavaScript plugins are not supported. Custom CSS is.
 
-The standalone edition does not include Key Limiter, so it does not show this toggle.
+## Key Limiter Sync
+
+With [Key Limiter](key-limiter.md) on, **Sync Keys to Key Limiter** (on both pages) replaces its allowed keys with the keys in the viewer and keeps them matched. Blocked keys still light up. The standalone edition has no such switch.
