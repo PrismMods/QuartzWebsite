@@ -9,3 +9,6 @@ pages/
 .venv/
 venv/
 graphify-out/
+
+# Agent rules, kept locally
+/agents/
